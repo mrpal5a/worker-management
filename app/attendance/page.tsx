@@ -92,7 +92,7 @@ export default async function AttendancePage({
               companyId: e?.company_id ?? null,
               ot: e ? String(e.ot_hours) : '0',
               dayFraction: e && Number(e.day_fraction) === 0.5 ? '0.5' : '1',
-              payRate: String(e ? e.pay_rate_snapshot : w.pay_rate),
+              payRate: String(w.pay_rate),
             };
           })}
         />

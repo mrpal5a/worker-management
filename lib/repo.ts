@@ -6,6 +6,7 @@ import {
   type EntryRow,
   type AdvanceRow,
   type AdvancePaymentRow,
+  type Numeric,
 } from './supabase';
 import { toDecimal } from './num';
 import { monthRange, toDateKey, fromDateKey } from './date';
@@ -161,7 +162,7 @@ export async function deleteEntry(dateKey: string, workerId: string): Promise<vo
 async function loadEntriesBetween(startKey: string, endKeyExclusive: string): Promise<ReportRow[]> {
   const { data, error } = await getSupabase()
     .from('entries')
-    .select('*, workers(name), companies(name)')
+    .select('*, workers(name, pay_rate), companies(name)')
     .gte('date', startKey)
     .lt('date', endKeyExclusive)
     .order('date');
@@ -169,7 +170,7 @@ async function loadEntriesBetween(startKey: string, endKeyExclusive: string): Pr
   fail('loadEntriesBetween', error);
 
   type Joined = EntryRow & {
-    workers: { name: string } | null;
+    workers: { name: string; pay_rate: Numeric } | null;
     companies: { name: string } | null;
   };
 
@@ -179,7 +180,9 @@ async function loadEntriesBetween(startKey: string, endKeyExclusive: string): Pr
     workerName: e.workers?.name ?? '(deleted worker)',
     companyId: e.company_id,
     companyName: e.companies?.name ?? '(deleted company)',
-    payRate: toDecimal(e.pay_rate_snapshot),
+    // Pay always follows the worker's current wage, so correcting a wrong rate
+    // fixes past months too. The snapshot is only a fallback for a deleted worker.
+    payRate: toDecimal(e.workers?.pay_rate ?? e.pay_rate_snapshot),
     otHours: toDecimal(e.ot_hours),
     // Rows written before migration 0005 have no day_fraction; they were full days.
     dayFraction: toDecimal(e.day_fraction ?? 1),
