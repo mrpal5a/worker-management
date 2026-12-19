@@ -107,7 +107,7 @@ export default async function InsightsPage() {
     currentRows.length > 0 ? sum(currentRows.map((r) => r.otHours)).dividedBy(currentRows.length) : new Decimal(0);
 
   return (
-    <main className="mx-auto max-w-5xl p-4 sm:p-6">
+    <main className="workspace">
       <PageHeader
         title="Insights"
         subtitle="Where your payroll and workforce actually go."

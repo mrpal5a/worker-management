@@ -1,0 +1,565 @@
+.salary {
+  margin: auto;
+  padding: 24px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.salary h1 {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+.salary h2 {
+  font-size: 21px;
+  font-weight: 650;
+}
+.salary h3 {
+  font-size: 16px;
+  font-weight: 650;
+  margin-top: 18px;
+}
+.salary :is(button, input, select, textarea) {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  padding: 9px 12px;
+  border-radius: 8px;
+  min-width: 0;
+}
+.salary button {
+  cursor: pointer;
+  font-weight: 550;
+}
+.salary :is(button:hover, a, .name) {
+  color: var(--accent-soft-text);
+}
+.salary button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.salary .bar,
+.salary .summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin: 14px 0;
+}
+.salary .bar > :first-child {
+  margin-right: auto;
+}
+.salary .summary span {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  flex: 1;
+  color: var(--text-muted);
+}
+.salary .summary b {
+  display: block;
+  font-size: clamp(16px, 2vw, 24px);
+  color: var(--text);
+  margin-top: 4px;
+}
+.salary .summary span:last-child,
+.salary .primary {
+  background: #115c53;
+  color: white;
+}
+.salary .summary span:last-child b {
+  color: white;
+}
+.salary p {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 12px 0;
+}
+.salary p[role='alert'] {
+  color: var(--danger);
+  border: 1px solid currentColor;
+  padding: 10px;
+}
+.salary .grid-wrap {
+  --serial-width: 46px;
+  overflow: auto;
+  max-height: 65vh;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.salary table {
+  font-size: 13px;
+  text-align: right;
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+}
+.salary :is(th, td) {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--border);
+  min-width: 78px;
+  background: var(--surface);
+}
+.salary td {
+  white-space: nowrap;
+}
+.salary th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-sunken);
+  z-index: 2;
+  font-size: 12px;
+  vertical-align: bottom;
+}
+.salary :is(th, td):first-child {
+  width: var(--serial-width);
+  min-width: var(--serial-width);
+  max-width: var(--serial-width);
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+.salary :is(th, td):nth-child(2) {
+  text-align: left;
+  position: sticky;
+  left: var(--serial-width);
+  min-width: 166px;
+  max-width: 210px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  z-index: 1;
+  box-shadow: 2px 0 3px #0001;
+}
+.salary th:nth-child(-n + 2),
+.salary tfoot td:nth-child(-n + 2) {
+  z-index: 3;
+}
+.salary :is(th, td):nth-child(n + 14) {
+  text-align: left;
+  min-width: 155px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.salary :is(th, td):nth-child(13) {
+  color: var(--accent-soft-text);
+  font-weight: 700;
+  background: var(--accent-soft);
+}
+.salary .name {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.salary tfoot td {
+  position: sticky;
+  bottom: 0;
+  font-weight: 700;
+  background: var(--surface-sunken);
+}
+.salary tbody tr:hover td {
+  background: var(--surface-sunken);
+}
+.salary dialog {
+  margin: auto;
+  width: min(590px, 96vw);
+  max-height: 92dvh;
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 16px;
+  padding: 18px 24px;
+  overflow: auto;
+}
+.salary dialog::backdrop {
+  background: #091b2c80;
+}
+.salary dialog .summary span {
+  padding: 8px;
+  font-size: 12px;
+}
+.salary dialog .summary b {
+  font-size: 16px;
+}
+.salary fieldset {
+  min-width: 0;
+}
+.salary .fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 14px;
+}
+.salary label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 550;
+  margin: 7px 0;
+}
+@media (max-width: 600px) {
+  .salary {
+    padding: 14px;
+  }
+  .salary .fields {
+    grid-template-columns: 1fr;
+  }
+  .salary :is(th, td):nth-child(2) {
+    min-width: 112px;
+    max-width: 120px;
+  }
+}
+@media print {
+  body:has(.salary) > header,
+  .salary :is(form, .filters, .guide, .summary, a, button:not(.name)) {
+    display: none;
+  }
+  .salary,
+  .salary .grid-wrap {
+    padding: 0;
+    overflow: visible;
+    max-height: none;
+    border: 0;
+  }
+  .salary table {
+    table-layout: fixed;
+    font-size: 7pt;
+  }
+  .salary table :is(td, th) {
+    position: static !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    white-space: normal;
+    padding: 3px;
+    font-size: 7pt;
+    overflow-wrap: anywhere;
+    box-shadow: none;
+  }
+  .salary th:nth-child(2),
+  .salary th:last-child {
+    width: 11%;
+  }
+  .salary tr {
+    break-inside: avoid;
+  }
+  .salary tfoot {
+    display: table-row-group;
+  }
+  .salary * {
+    color: black !important;
+    background: white !important;
+  }
+}
+.salary .inline-edit {
+  width: 210px;
+  padding: 7px 9px;
+  border-radius: 6px;
+  background: var(--surface);
+  font: inherit;
+}
+.salary .inline-edit[data-column='deduction'] {
+  width: 115px;
+  text-align: right;
+}
+.salary .inline-edit[data-column='deduction']::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+.salary .inline-edit:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.salary .inline-edit[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.salary .save-state {
+  min-height: 21px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.salary .print-value {
+  display: none;
+}
+@media print {
+  .salary .inline-edit,
+  .salary .save-state {
+    display: none;
+  }
+  .salary .print-value {
+    display: inline;
+    white-space: pre-wrap;
+  }
+}
+.salary-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.salary .salary-title :is(h1, form) {
+  margin: 0;
+}
+.salary .salary-title form {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+}
+.salary .salary-title select {
+  width: auto;
+}
+.salary .salary-caption {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+.salary-help {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+.salary-help summary {
+  cursor: pointer;
+  width: fit-content;
+  font-weight: 550;
+  color: var(--accent-soft-text);
+}
+.salary .salary-tools {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+.salary .summary {
+  gap: 16px;
+  margin: 20px 0;
+}
+.salary > .summary span {
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 2px 4px #10264306;
+}
+.salary > .summary span:last-child {
+  background: #123c58;
+  color: #d8f3fa;
+  border-color: #123c58;
+}
+.salary > .summary b {
+  letter-spacing: -0.025em;
+}
+.salary .filters {
+  gap: 10px;
+}
+.salary .grid-wrap {
+  border-radius: 14px;
+}
+.salary .grid-wrap th {
+  font-weight: 600;
+  vertical-align: middle;
+  line-height: 1.4;
+  padding-block: 14px;
+}
+.salary .grid-wrap tbody td {
+  padding-block: 8px;
+}
+.salary .grid-wrap .name {
+  font-weight: 600;
+  line-height: 1.4;
+}
+.salary .grid-wrap tbody tr:focus-within td {
+  background: var(--accent-soft);
+}
+.salary .grid-wrap td:nth-child(13),
+.salary .grid-wrap th:nth-child(13) {
+  background: color-mix(in srgb, var(--surface) 94%, var(--accent-soft-text));
+}
+.salary .save-state {
+  margin: 6px 0;
+}
+@media (max-width: 640px) {
+  .salary .salary-title form {
+    width: 100%;
+  }
+  .salary .salary-title select {
+    flex: 1;
+  }
+  .salary .salary-tools {
+    gap: 8px;
+  }
+  .salary .salary-tools a {
+    width: 100%;
+  }
+  .salary .salary-tools button {
+    flex: 1;
+  }
+  .salary > .summary {
+    gap: 10px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .salary > .summary span {
+    min-width: 0;
+    padding: 14px;
+  }
+  .salary > .summary span:last-child {
+    grid-column: 1/-1;
+  }
+  .salary > .summary span:last-child b {
+    font-size: 22px;
+  }
+}
+@media print {
+  .salary .salary-title {
+    display: none;
+  }
+  .salary-help,
+  .salary .save-state {
+    display: none;
+  }
+  .salary-caption::before {
+    content: 'Salary register · ';
+  }
+}
+.salary .salary-tools button {
+  white-space: nowrap;
+  flex-shrink: 0;
+  min-height: 42px;
+}
+.salary .salary-title form {
+  display: grid;
+  grid-template-columns: minmax(145px, 1.4fr) minmax(102px, 1fr);
+}
+.salary .salary-title form select {
+  width: 100%;
+  min-height: 42px;
+}
+.salary .salary-tools .salary-caption {
+  flex: 1 1 250px;
+}
+.salary .salary-tools a {
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .salary .salary-tools button {
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+  .salary .salary-title form {
+    grid-template-columns: 1.5fr 1fr;
+  }
+}
+.salary .grid-wrap .name {
+  display: block;
+  width: 100%;
+  white-space: normal;
+}
+.salary .grid-wrap .inline-edit {
+  max-width: 100%;
+}
+
+.salary .filters .register-search {
+  width: 260px;
+  flex: 0 1 260px;
+  min-width: 0;
+}
+.salary .register-search input {
+  padding: 0;
+  border: 0;
+  outline: none;
+  min-height: 40px;
+  width: 100%;
+}
+.salary > .summary {
+  align-items: stretch;
+}
+.salary > .summary span {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+.salary-amount i {
+  display: inline-block;
+  font-style: normal;
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .salary-amount i {
+    animation: digit-in 205ms cubic-bezier(0.2, 0.78, 0.28, 1) backwards;
+  }
+}
+@keyframes digit-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.4em);
+    filter: blur(2px);
+  }
+}
+@media screen and (max-width: 640px) {
+  .salary .salary-tools {
+    padding-bottom: 0;
+    border: none;
+  }
+  .salary .salary-tools .salary-caption {
+    display: none;
+  }
+  .salary .salary-tools a {
+    order: 1;
+    font-size: 13px;
+  }
+  .salary > .summary {
+    margin: 12px 0;
+    gap: 8px;
+  }
+  .salary > .summary span {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .salary > .summary span:last-child {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .salary > .summary span:last-child b {
+    margin: 0;
+    font-size: 20px;
+  }
+  .salary .filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 8px;
+    margin: 10px 0;
+  }
+  .salary .filters > span {
+    grid-column: 1/-1;
+    font-size: 13px;
+  }
+  .salary .filters > select {
+    height: 100%;
+    padding-inline: 6px;
+  }
+  .salary .filters .register-search {
+    width: 100%;
+    padding-inline: 8px;
+    gap: 5px;
+  }
+  .salary .register-search input {
+    min-height: 44px;
+  }
+}
+
+@media screen {
+  /* Keep scrolling values below the pinned serial and worker cells. */
+  .salary .grid-wrap tbody td:nth-child(n + 3) {
+    position: relative;
+    z-index: 0;
+  }
+  .salary .grid-wrap tbody td:nth-child(-n + 2) {
+    isolation: isolate;
+    transform: translateZ(0);
+  }
+  .salary .register-search input {
+    padding-block: 10px;
+    line-height: 20px;
+  }
+}

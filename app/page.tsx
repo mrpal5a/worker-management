@@ -66,7 +66,11 @@ export default async function Home() {
 
   const sections: { href: string; label: string; description: string; icon: React.ReactNode }[] = [
     { href: '/attendance', label: 'Attendance', description: 'Mark today’s attendance and OT', icon: <CalendarIcon /> },
-    { href: '/add', label: 'Add', description: 'Register workers and companies', icon: <PlusIcon /> },
+    { href: '/add', label: 'Directory', description: 'Manage workers and companies', icon: <PlusIcon /> },
+    { href: '/salary', label: 'Salary register', description: 'Review monthly pay and deductions', icon: <CreditCardIcon /> },
+    { href: '/advances', label: 'Advances', description: 'Track balances and repayments', icon: <CreditCardIcon /> },
+    { href: '/estimates', label: 'Estimates', description: 'Record work by area', icon: <FileTextIcon /> },
+    { href: '/quotations', label: 'Quotations', description: 'Prepare rates and quotes', icon: <FileTextIcon /> },
     { href: '/reports/worker', label: 'Worker Report', description: 'One worker, one month', icon: <FileTextIcon /> },
     { href: '/reports/company', label: 'Company Report', description: 'One company, one month', icon: <BarChartIcon /> },
     { href: '/reports/summary', label: 'Summary', description: 'Every payout and receivable', icon: <PieChartIcon /> },
@@ -77,8 +81,8 @@ export default async function Home() {
   }
 
   return (
-    <main className="mx-auto max-w-5xl p-4 sm:p-6">
-      <div className="dot-grid -mx-4 mb-6 rounded-2xl px-4 py-8 sm:-mx-6 sm:px-8">
+    <main className="workspace">
+      <div className="mb-6 border-b border-border-base pb-5">
         <p className="text-sm font-medium text-accent">{todayLabel}</p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
           {greeting(new Date().getUTCHours())}, {firstName}.
@@ -131,7 +135,7 @@ export default async function Home() {
               </span>
               <div className="min-w-0 flex-1">
                 <div className="font-medium">{s.label}</div>
-                <div className="truncate text-sm text-text-muted">{s.description}</div>
+                <div className="text-sm text-text-muted">{s.description}</div>
               </div>
               <ArrowRightIcon width={16} height={16} className="shrink-0 text-text-muted" />
             </Card>

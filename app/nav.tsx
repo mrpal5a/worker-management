@@ -1,84 +1,116 @@
+import { BrandMark } from '@/components/ui/brand-mark';
 import Link from 'next/link';
 import { currentSession } from '@/lib/current-user';
 import { getProfile } from '@/lib/users';
 import { logout } from '@/app/actions/auth';
 import { ThemeToggle } from './theme-toggle';
 import { NavDrawer } from './nav-drawer';
-import { NavLinks, type NavLink } from './nav-links';
+import { NavLinks, type NavGroup } from './nav-links';
 import {
   CalendarIcon,
-  PlusIcon,
+  UsersIcon,
+  BriefcaseIcon,
   FileTextIcon,
   BarChartIcon,
   PieChartIcon,
-  AwardIcon,
   WalletIcon,
+  CreditCardIcon,
   ShieldIcon,
   LogOutIcon,
 } from '@/components/ui/icons';
 import type { Theme } from '@/lib/theme';
+import './navigation.css';
 
-function initials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return '?';
-  return parts.slice(0, 2).map((p) => p[0]!.toUpperCase()).join('');
-}
-
-/**
- * Signed-in navigation. Renders nothing when there is no session, so the login
- * page is not framed by an empty bar.
- */
 export async function Nav({ theme }: { theme: Theme }) {
   const session = await currentSession();
   if (!session) return null;
-
   const profile = await getProfile(session.userId);
   const name = profile?.name || profile?.email || 'Signed in';
-
-  const links: NavLink[] = [
-    { href: '/attendance', label: 'Attendance', icon: <CalendarIcon width={16} height={16} /> },
-    { href: '/add', label: 'Add', icon: <PlusIcon width={16} height={16} /> },
-    { href: '/reports/worker', label: 'Worker', icon: <FileTextIcon width={16} height={16} /> },
-    { href: '/reports/company', label: 'Company', icon: <BarChartIcon width={16} height={16} /> },
-    { href: '/reports/summary', label: 'Summary', icon: <PieChartIcon width={16} height={16} /> },
-    { href: '/insights', label: 'Insights', icon: <AwardIcon width={16} height={16} /> },
-    { href: '/advances', label: 'Advances', icon: <WalletIcon width={16} height={16} /> },
+  const initials = name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((n) => n[0]?.toUpperCase())
+    .join('');
+  const groups: NavGroup[] = [
+    {
+      title: 'Attendance',
+      links: [
+        { href: '/attendance', label: 'Attendance', icon: <CalendarIcon /> },
+      ],
+    },
+    {
+      title: 'Directory',
+      links: [
+        { href: '/add/workers', label: 'Workers', icon: <UsersIcon /> },
+        { href: '/add/companies', label: 'Companies', icon: <BriefcaseIcon /> },
+        ...(session.role === 'admin'
+          ? [{ href: '/users', label: 'User accounts', icon: <ShieldIcon /> }]
+          : []),
+      ],
+    },
+    {
+      title: 'Payroll',
+      links: [
+        { href: '/salary', label: 'Salary register', icon: <WalletIcon /> },
+        { href: '/advances', label: 'Advances', icon: <CreditCardIcon /> },
+      ],
+    },
+    {
+      title: 'Documents',
+      links: [
+        { href: '/estimates', label: 'Estimates', icon: <FileTextIcon /> },
+        { href: '/quotations', label: 'Quotations', icon: <FileTextIcon /> },
+      ],
+    },
+    {
+      title: 'Reports',
+      links: [
+        {
+          href: '/reports/worker',
+          label: 'Worker report',
+          icon: <UsersIcon />,
+        },
+        {
+          href: '/reports/company',
+          label: 'Company report',
+          icon: <BriefcaseIcon />,
+        },
+        {
+          href: '/reports/summary',
+          label: 'Monthly summary',
+          icon: <PieChartIcon />,
+        },
+        { href: '/insights', label: 'Insights', icon: <BarChartIcon /> },
+      ],
+    },
   ];
-  if (session.role === 'admin') {
-    links.push({ href: '/users', label: 'Users', icon: <ShieldIcon width={16} height={16} /> });
-  }
-
   return (
-    <header className="sticky top-0 z-30 border-b border-border-base bg-surface-raised/85 backdrop-blur supports-[backdrop-filter]:bg-surface-raised/70">
-      <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-2.5">
-        <NavDrawer links={links} userName={name} theme={theme} logout={logout} />
-
-        <Link href="/" className="flex items-center gap-2">
-          <span className="brand-gradient flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold text-accent-fg shadow-sm">
-            W
+    <header className="app-header">
+      <div className="app-bar">
+        <NavDrawer groups={groups} name={name} logout={logout} />
+        <Link
+          href="/"
+          className="app-home"
+          aria-label="Worker Management dashboard"
+        >
+          <span className="brand-gradient">
+            <BrandMark />
           </span>
-          <span className="font-semibold tracking-tight sm:hidden lg:inline">Worker Mgmt</span>
+          Worker Mgmt
         </Link>
-
-        <NavLinks links={links} />
-
-        <div className="ml-auto flex items-center gap-3">
-          <span className="hidden items-center gap-2 sm:flex">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-surface-sunken text-xs font-semibold text-text-base">
-              {initials(name)}
-            </span>
-            <span className="max-w-32 truncate text-sm text-text-muted">{name}</span>
+        <NavLinks groups={groups} />
+        <div className="app-account">
+          <ThemeToggle theme={theme} />
+          <span className="app-initials" title={name}>
+            {initials}
           </span>
-          <span className="hidden sm:inline">
-            <ThemeToggle theme={theme} />
+          <span className="app-user" title={name}>
+            {name}
           </span>
-          <form action={logout} className="hidden sm:block">
-            <button
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-2 text-sm text-text-muted transition-colors hover:bg-surface-sunken hover:text-text-base"
-              aria-label="Log out"
-              title="Log out"
-            >
-              <LogOutIcon width={16} height={16} />
+          <form action={logout}>
+            <button title="Log out" aria-label="Log out">
+              <LogOutIcon width={18} height={18} />
             </button>
           </form>
         </div>

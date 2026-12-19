@@ -1,0 +1,191 @@
+.est .measure,
+.est .chip,
+.est .area {
+  border-radius: 10px;
+  background: var(--surface-sunken);
+  padding: 8px 14px;
+}
+.est .measure {
+  border-left: 3px solid var(--accent);
+  margin: 6px 0;
+}
+.est .measure label,
+.est .dim {
+  min-width: 90px;
+  flex: 1;
+  margin: 0;
+}
+.est .measure > label:first-of-type {
+  min-width: 155px;
+}
+.est .description {
+  flex: 2.5;
+  min-width: 235px;
+}
+.est .area {
+  margin-top: 32px;
+  background: var(--accent-soft);
+  color: var(--accent-soft-text);
+}
+.est .rule {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+.est .notice:not(:empty) {
+  position: sticky;
+  bottom: 10px;
+  background: var(--surface-sunken);
+  padding: 12px;
+}
+.est .tabs {
+  border-block: 1px solid var(--border);
+  padding: 12px 0;
+}
+.est .tabs > b {
+  margin-left: auto;
+}
+.est [role='alert'] {
+  color: var(--danger);
+}
+.est section {
+  overflow-wrap: anywhere;
+  padding-block: 20px;
+}
+.est fieldset {
+  min-width: 0;
+}
+@media (max-width: 650px) {
+  .est .description {
+    flex-basis: 100%;
+  }
+  .est .measure {
+    padding: 10px;
+  }
+  .est .measure b {
+    width: 100%;
+  }
+}
+.est .paper {
+  max-width: 100%;
+  padding: 28px;
+  border: 0;
+  color: #141414;
+  font-family: Georgia, 'Times New Roman', serif;
+  overflow-wrap: anywhere;
+}
+.est .estimate-letterhead {
+  text-align: center;
+  margin-bottom: 14px;
+}
+.est .estimate-letterhead strong {
+  font-size: 18px;
+  padding: 0;
+}
+.est .estimate-letterhead h2 {
+  font-size: 23px;
+  text-transform: uppercase;
+}
+.est .paper p {
+  color: inherit;
+}
+.est .sheet-scroll {
+  overflow-x: auto;
+}
+.est .paper table {
+  table-layout: fixed;
+  border-collapse: collapse;
+  margin: 0;
+  border: 1.5px solid #161616;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.est .paper table :is(th, td) {
+  width: auto;
+  padding: 6px 4px;
+  border: 1px solid #555;
+  color: inherit;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+  text-align: center;
+  background: white;
+}
+.est .paper table .client,
+.est .paper table .estimate-work td:nth-child(2):not([colspan] + td) {
+  text-align: left;
+  white-space: pre-wrap;
+}
+.est .paper table .estimate-work td {
+  font-weight: 400;
+}
+.est .paper table .estimate-work td:nth-last-child(-n + 3),
+.est .paper table .work-total td,
+.est .paper table :is(.area-total, .gross) td {
+  text-align: right;
+}
+.est .paper table :is(.area-total, .gross, .work-total) td {
+  font-weight: bold;
+}
+.est .paper table .area-heading th {
+  background: #efefef;
+  font-size: 14px;
+}
+.est .paper table .gross td {
+  border-top: 2px solid #161616;
+}
+.est .paper .extra-dimensions {
+  font-size: 0.93em;
+  color: #414141;
+}
+.est .paper .dimension-key {
+  font-size: 12px;
+}
+.est .paper footer > * {
+  min-width: 0;
+}
+.est .paper footer div {
+  flex: 0 0 35%;
+}
+.est .paper .estimate-work {
+  break-inside: avoid;
+}
+.est .paper .area-heading {
+  break-after: avoid;
+}
+.est .paper :is(.area-total, .gross, .work-total) {
+  break-before: avoid;
+}
+@media screen {
+  .est .paper table {
+    min-width: 820px;
+  }
+}
+@media screen and (max-width: 700px) {
+  .est .paper {
+    padding: 12px;
+  }
+  .est .paper footer {
+    display: block;
+  }
+  .est .paper footer div {
+    margin-top: 18px;
+  }
+}
+@media print {
+  .est .paper {
+    padding: 0;
+    max-width: none;
+  }
+  .est .sheet-scroll {
+    overflow: visible;
+  }
+  .est .paper table {
+    font-size: 9pt;
+  }
+  .est .paper table :is(td, th) {
+    padding: 3pt 2pt;
+  }
+  .est .paper thead {
+    display: table-header-group;
+  }
+}

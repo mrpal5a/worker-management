@@ -1,7 +1,7 @@
 /** Wraps a table so IT scrolls sideways, never the page body. */
 export function TableWrap({ children }: { children: React.ReactNode }) {
   return (
-    <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+    <div className="register-table overflow-x-auto rounded-xl border border-border-base">
       <table className="tabular w-full min-w-[32rem] text-left text-sm">{children}</table>
     </div>
   );
@@ -10,7 +10,7 @@ export function TableWrap({ children }: { children: React.ReactNode }) {
 export function Th({ children, right = false }: { children?: React.ReactNode; right?: boolean }) {
   return (
     <th
-      className={`border-b border-border-base pb-2 font-medium text-text-muted ${right ? 'text-right' : ''}`}
+      className={`border-b border-border-base bg-surface-raised py-3 font-medium text-text-muted ${right ? 'text-right' : ''}`}
     >
       {children}
     </th>
@@ -19,7 +19,7 @@ export function Th({ children, right = false }: { children?: React.ReactNode; ri
 
 export function Td({ children, right = false }: { children?: React.ReactNode; right?: boolean }) {
   return (
-    <td className={`border-b border-border-base py-1.5 sm:py-1 ${right ? 'text-right' : ''}`}>
+    <td className={`border-b border-border-base py-2.5 ${right ? 'text-right' : ''}`}>
       {children}
     </td>
   );

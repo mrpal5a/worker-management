@@ -48,7 +48,7 @@ export default async function CompanyReportPage({
     const detail = bucket ? dayRows.filter((r) => r.companyId === companyId) : [];
 
     return (
-      <main className="mx-auto max-w-5xl p-4 sm:p-6">
+      <main className="workspace">
         <PageHeader
           title="Company Report"
           eyebrow={bucket ? `${bucket.name} — ${dateLabel}` : dateLabel}
@@ -163,7 +163,7 @@ export default async function CompanyReportPage({
   const detail = rows.filter((r) => r.companyId === companyId);
 
   return (
-    <main className="mx-auto max-w-5xl p-4 sm:p-6">
+    <main className="workspace">
       <PageHeader
         title="Company Report"
         eyebrow={monthLabel(year, month)}

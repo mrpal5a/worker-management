@@ -31,7 +31,7 @@ export default async function AdvancesPage() {
   const activeCount = summaries.filter((s) => !s.balance.isZero()).length;
 
   return (
-    <main className="mx-auto max-w-5xl p-4 sm:p-6">
+    <main className="workspace">
       <PageHeader
         title="Advances"
         subtitle="Interest-free advances taken by workers, repaid through monthly deductions."

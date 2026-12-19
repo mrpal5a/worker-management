@@ -1,8 +1,7 @@
 'use client';
 
 import { createContext, useContext, useState } from 'react';
-import { Input } from './input';
-import { SearchIcon } from './icons';
+import { QueryField } from './query-field';
 import Decimal from 'decimal.js';
 import { Td, Tr } from './table';
 import { money, hours } from '@/lib/format';
@@ -48,21 +47,8 @@ export function SearchScope({
 
   return (
     <SearchContext.Provider value={{ match: (text) => matchesQuery(query, text), active }}>
-      <div className="relative mb-3">
-        <SearchIcon
-          width={16}
-          height={16}
-          className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-text-muted"
-        />
-        <Input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={(e) => e.key === 'Escape' && setQuery('')}
-          placeholder={placeholder}
-          aria-label={placeholder}
-          className="w-full pl-8"
-        />
+      <div className="mb-3">
+        <QueryField value={query} onChange={setQuery} placeholder={placeholder} />
       </div>
       {active && (
         <div className="-mt-2 mb-2 text-xs text-text-muted" aria-live="polite">

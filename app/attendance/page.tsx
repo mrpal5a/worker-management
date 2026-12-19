@@ -34,7 +34,7 @@ export default async function AttendancePage({
   });
 
   return (
-    <main className="mx-auto max-w-5xl p-4 sm:p-6">
+    <main className="workspace">
       <PageHeader
         title="Daily Attendance"
         icon={<CalendarIcon />}

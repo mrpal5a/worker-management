@@ -27,7 +27,7 @@ interface Props {
  * One worker's entry for one day.
  *
  * Renders as a two-line block on a phone — name and pay above, controls below —
- * and as a grid row from the `sm` breakpoint up. One component serves both, so
+ * and as a grid row from the `md` breakpoint up. One component serves both, so
  * the two layouts cannot drift apart.
  */
 export function AttendanceRow({
@@ -106,30 +106,26 @@ export function AttendanceRow({
 
   return (
     <li
-      className={`border-b border-border-base py-3 transition-opacity sm:grid-cols-[1fr_2fr_7.5rem_5rem_6rem] sm:items-center sm:gap-3 sm:py-2 ${
-        hidden ? 'hidden' : 'sm:grid'
+      className={`border-b border-border-base py-3 transition-opacity attendance-grid md:items-center md:gap-3 md:py-2 ${
+        hidden ? 'hidden' : 'md:grid'
       } ${pending ? 'opacity-50' : ''}`}
     >
-      {/* Phone: name left, pay right. From sm up, both become grid cells. */}
-      <div className="mb-2 flex items-start justify-between gap-2 sm:contents">
-        <div className="flex items-center gap-2 font-medium">
-          <span
-            aria-hidden="true"
-            className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-              !present ? 'bg-border-strong' : half ? 'bg-warning' : 'bg-success'
-            }`}
-          />
-          <span>
-            {workerName}
-            {error && <div className="text-xs font-normal text-danger">{error}</div>}
-          </span>
+      {/* Phone: name left, pay right. From md up, both become grid cells. */}
+      <div className="mb-2 flex items-start justify-between gap-2 md:contents">
+        <div className="flex min-w-0 items-center gap-2 font-medium wrap-anywhere">
+          <div className="worker-identity">
+            <span>{workerName}</span>
+            <span className="attendance-status" data-state={error?'error':pending?'pending':!present?'absent':half?'half':'present'}>
+              {error?'Not saved':pending?'Saving…':!present?'Absent':half?'Half day':'Present'}
+            </span>
+            {error && <div role="alert" className="text-xs font-normal text-danger">{error}</div>}
+          </div>
         </div>
 
-        <div className="text-right text-sm tabular-nums sm:order-last" aria-live="polite">
+        <div className="text-right text-sm tabular-nums attendance-pay" aria-live="polite">
           {pay ? (
             <span className="font-medium">
               {money(pay)}
-              {half && <span className="ml-1 text-xs font-normal text-warning">½</span>}
             </span>
           ) : (
             <span className="text-text-muted">—</span>
@@ -137,12 +133,12 @@ export function AttendanceRow({
         </div>
       </div>
 
-      <div className="flex gap-2 sm:contents">
+      <div className="grid grid-cols-[1fr_5rem] gap-2 min-[480px]:flex md:contents attendance-controls">
         <Select
           value={companyId}
           onChange={(e) => onCompanyChange(e.target.value)}
           aria-label={`Company for ${workerName}`}
-          className="min-w-0 flex-1"
+          className="attendance-company min-w-0 flex-1"
         >
           <option value="">— Absent —</option>
           {companies.map((c) => (
@@ -169,7 +165,7 @@ export function AttendanceRow({
           onChange={(e) => setOt(e.target.value)}
           onBlur={(e) => onOtCommit(e.target.value)}
           aria-label={`Overtime hours for ${workerName}`}
-          className="w-16 sm:w-full"
+          className="attendance-ot w-full min-[480px]:w-16 md:w-full"
         />
       </div>
     </li>
@@ -197,7 +193,7 @@ function DayToggle({
     <div
       role="group"
       aria-label={`Full or half day for ${workerName}`}
-      className={`inline-flex min-h-9 shrink-0 rounded-md border border-border-strong bg-surface-sunken p-0.5 sm:min-h-8 ${
+      className={`inline-flex min-h-11 shrink-0 rounded-md border border-border-strong bg-surface-sunken p-0.5 md:min-h-10 ${
         disabled ? 'opacity-50' : ''
       }`}
     >

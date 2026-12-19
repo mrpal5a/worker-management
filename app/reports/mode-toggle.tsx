@@ -15,7 +15,7 @@ export function ModeToggle({ mode, basePath }: { mode: Mode; basePath: string })
         <Link
           key={t.value}
           href={`${basePath}?mode=${t.value}`}
-          className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+          className={`inline-flex min-h-9 items-center rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
             mode === t.value
               ? 'bg-surface-raised text-text-base shadow-sm'
               : 'text-text-muted hover:text-text-base'

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { listWorkers } from '@/lib/repo';
 import { WorkerForm } from './worker-form';
 import { WorkerRow } from './worker-row';
@@ -16,7 +17,7 @@ export default async function WorkersPage() {
   const activeCount = workers.filter((w) => w.active).length;
 
   return (
-    <main className="mx-auto max-w-5xl p-4 sm:p-6">
+    <main className="workspace">
       <PageHeader
         title="Workers"
         subtitle="The day rate is what this worker is paid for one full day."
@@ -26,6 +27,7 @@ export default async function WorkersPage() {
 
       <SubTabs active="workers" />
 
+      <p className="mb-4 text-sm">Fixed monthly staff can be added with a zero day rate. Set their effective month and monthly amount in the <Link className="underline" href="/salary">Salary register</Link>.</p>
       <WorkerForm />
 
       {workers.length === 0 ? (

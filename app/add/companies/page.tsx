@@ -16,7 +16,7 @@ export default async function CompaniesPage() {
   const activeCount = companies.filter((c) => c.active).length;
 
   return (
-    <main className="mx-auto max-w-5xl p-4 sm:p-6">
+    <main className="workspace">
       <PageHeader
         title="Companies"
         subtitle="A company is billed exactly what its workers are paid — no separate rate."

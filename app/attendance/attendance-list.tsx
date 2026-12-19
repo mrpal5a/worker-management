@@ -30,7 +30,7 @@ export function AttendanceList({ dateKey, workers, companies }: Props) {
       noun="workers"
     >
       {/* Column headings only make sense once the row is a grid. */}
-      <div className="hidden border-b border-border-base pb-2 text-sm font-medium text-text-muted sm:grid sm:grid-cols-[1fr_2fr_7.5rem_5rem_6rem] sm:gap-3">
+      <div className="hidden border-b border-border-base pb-2 text-sm font-medium text-text-muted md:grid attendance-grid md:gap-3">
         <div>Worker</div>
         <div>Company</div>
         <div>Day</div>

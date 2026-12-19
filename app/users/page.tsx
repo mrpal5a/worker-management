@@ -14,7 +14,7 @@ export default async function UsersPage() {
   const activeCount = profiles.filter((p) => p.active).length;
 
   return (
-    <main className="mx-auto max-w-5xl p-4 sm:p-6">
+    <main className="workspace">
       <PageHeader
         title="Users"
         subtitle="Accounts can only be created here. Nobody can sign up on their own."

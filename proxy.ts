@@ -20,6 +20,7 @@ export async function proxy(request: NextRequest) {
   const token = request.cookies.get(SESSION_COOKIE)?.value ?? '';
   const session = token ? await readSessionToken(sessionSecret(), token) : null;
   const path = request.nextUrl.pathname;
+  if (path === '/workspace-preview.png') return NextResponse.next();
   const onLogin = path === '/login';
 
   if (!session && !onLogin) {

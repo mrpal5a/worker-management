@@ -1,4 +1,5 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+@import './interactions.css';
 
 /* Class-based dark mode.
    The device's prefers-color-scheme is deliberately NOT used: the requirement
@@ -7,23 +8,24 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  --canvas: #f5f7fb;
   --surface: #ffffff;
-  --surface-raised: #f9fafb;
-  --surface-sunken: #f3f4f6;
-  --border: #e5e7eb;
-  --border-strong: #d1d5db;
-  --text: #111827;
-  --text-muted: #6b7280;
-  --accent: #4f46e5;
-  --accent-hover: #4338ca;
+  --surface-raised: #ffffff;
+  --surface-sunken: #f1f4f9;
+  --border: #e0e6ef;
+  --border-strong: #cdd6e3;
+  --text: #16233b;
+  --text-muted: #56657c;
+  --accent: #2455c3;
+  --accent-hover: #193e98;
   --accent-fg: #ffffff;
-  --accent-soft: #eef2ff;
-  --accent-soft-text: #4338ca;
-  --danger: #dc2626;
+  --accent-soft: #e9f0ff;
+  --accent-soft-text: #193e98;
+  --danger: #ba253c;
   --danger-soft: #fef2f2;
-  --success: #16a34a;
+  --success: #087650;
   --success-soft: #f0fdf4;
-  --warning: #d97706;
+  --warning: #924b09;
   --warning-soft: #fffbeb;
 
   /* Categorical chart palette — fixed order, validated colorblind-safe
@@ -39,14 +41,15 @@
 }
 
 .dark {
-  --surface: #0c0e14;
-  --surface-raised: #151824;
+  --canvas: #0b101b;
+  --surface: #111927;
+  --surface-raised: #151f30;
   --surface-sunken: #10121b;
   --border: #262a38;
   --border-strong: #363b4d;
-  --text: #f3f4f6;
+  --text: #f1f4f9;
   --text-muted: #9aa1b1;
-  --accent: #818cf8;
+  --accent: #98baff;
   --accent-hover: #a5b4fc;
   --accent-fg: #0c0e14;
   --accent-soft: rgba(129, 140, 248, 0.16);
@@ -86,7 +89,9 @@
   --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
-  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans:
+    var(--font-inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    sans-serif;
 }
 
 /* Tells the browser which theme to use for form controls, scrollbars and
@@ -98,28 +103,167 @@ html.dark {
   color-scheme: dark;
 }
 
-/* Belt-and-suspenders against stray horizontal scroll: the only intentional
-   horizontal scrolling in this app happens inside TableWrap's own
-   overflow-x-auto container, never at the page level. Hiding it here can
-   never hide that nested table scroll — it only guards against a rogue
-   element (a long unbroken string, a flex child that won't shrink) pushing
-   the whole page wider than the viewport. */
-html, body {
-  overflow-x: hidden;
-  max-width: 100vw;
+html {
+  --page-width: 1280px;
+  scrollbar-gutter: stable;
+  --page-pad: clamp(16px, 3vw, 32px);
+  scroll-padding-top: 76px;
 }
-
 body {
-  background:
-    radial-gradient(1100px 620px at -5% -15%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 60%),
-    radial-gradient(900px 560px at 108% -5%, color-mix(in srgb, #ec4899 10%, transparent), transparent 55%),
-    radial-gradient(1000px 700px at 50% 115%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 60%),
-    var(--surface);
-  background-attachment: fixed;
+  background: var(--surface);
   color: var(--text);
   font-family: var(--font-sans);
 }
-
+.workspace {
+  width: 100%;
+  max-width: var(--page-width);
+  padding: 28px var(--page-pad) 64px;
+  margin-inline: auto;
+  min-width: 0;
+}
+.register-table :is(th, td) {
+  padding-inline: 14px;
+  vertical-align: middle;
+}
+.register-table th {
+  white-space: nowrap;
+}
+.register-table td {
+  overflow-wrap: anywhere;
+  min-width: 80px;
+}
+.register-table td.text-right {
+  white-space: nowrap;
+}
+.register-table tfoot {
+  background: var(--surface-raised);
+}
+:where(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+:where(button:not(:disabled), select:not(:disabled)) {
+  cursor: pointer;
+}
+@media (max-width: 640px) {
+  .workspace {
+    padding-top: 20px;
+  }
+  main :is(input, select, textarea):focus {
+    font-size: 16px;
+  }
+}
+@media screen {
+  body > main:is(.salary, .quotes) {
+    max-width: var(--page-width);
+    padding: 28px var(--page-pad) 64px;
+  }
+  body > main:is(.salary, .quotes) h1 {
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.25;
+  }
+  .quotes .controls > .row:first-child {
+    margin-top: 0;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .quotes .controls > .row:first-child > div {
+    min-width: 0;
+  }
+  .quotes .controls :is(button, select, input) {
+    min-height: 40px;
+  }
+  .quotes .controls .row:not(.measure):has(> label) {
+    align-items: end;
+    row-gap: 6px;
+  }
+  .quotes .controls .row:not(.measure) > label {
+    margin: 0;
+    min-width: min(150px, 100%);
+  }
+  .quotes.est .controls .row > .description {
+    flex-basis: 220px;
+  }
+  .quotes .controls label {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .quotes .controls .row > select {
+    max-width: 100%;
+    flex: 1 1 220px;
+  }
+  .quotes .controls .row > * {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .quotes .controls .line {
+    row-gap: 12px;
+  }
+  .quotes .controls .primary {
+    color: var(--accent-fg);
+  }
+  .salary .bar > * {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .salary .summary span {
+    min-width: min(190px, 100%);
+    overflow-wrap: anywhere;
+  }
+  .salary dialog .summary span {
+    min-width: min(125px, 100%);
+  }
+  .salary .summary {
+    align-items: stretch;
+  }
+  .salary .filters input {
+    flex: 1;
+    min-width: min(180px, 100%);
+  }
+}
+@media screen and (max-width: 640px) {
+  body > main:is(.salary, .quotes) {
+    padding-top: 20px;
+  }
+  .quotes .controls > .row:first-child > div {
+    flex-basis: 100%;
+  }
+  .quotes .controls .row > select {
+    flex-basis: 100%;
+  }
+  .quotes .controls .row:not(.measure) > button {
+    flex-grow: 1;
+  }
+  .quotes .document-modes {
+    width: 100%;
+  }
+  .quotes .controls .row:not(.measure) > label {
+    flex-basis: 100%;
+  }
+  .quotes.est .controls .row.measure label {
+    min-width: 0;
+  }
+  .quotes.est .controls .row.measure > label:first-of-type {
+    flex-basis: 100%;
+  }
+  .quotes.est .controls .row.measure .dim {
+    min-width: 100px;
+  }
+  .quotes .controls > .row:first-child > a {
+    order: 4;
+    flex-basis: 100%;
+  }
+  .quotes .controls :is(button, select, input) {
+    min-height: 44px;
+  }
+  .salary .bar > div:first-child {
+    flex-basis: 100%;
+  }
+  .salary .filters :is(select, input) {
+    width: 100%;
+    flex-basis: 100%;
+  }
+}
 /* Money and hour columns only line up with tabular figures. */
 .tabular {
   font-variant-numeric: tabular-nums;
@@ -131,29 +275,383 @@ body {
   background-image: linear-gradient(135deg, var(--accent), var(--accent-hover));
 }
 
-/* Soft radial glow behind the login card. Kept to CSS custom properties so it
-   never needs a dark-mode-specific override. */
 .auth-backdrop {
   background:
-    radial-gradient(60rem 40rem at 15% -10%, color-mix(in srgb, var(--accent) 22%, transparent), transparent),
-    radial-gradient(50rem 35rem at 110% 10%, color-mix(in srgb, #ec4899 16%, transparent), transparent),
-    radial-gradient(55rem 40rem at 50% 120%, color-mix(in srgb, var(--accent) 14%, transparent), transparent),
-    var(--surface);
+    radial-gradient(
+      ellipse at 50% 0%,
+      color-mix(in srgb, var(--accent) 13%, transparent),
+      transparent 46%,
+      transparent 100%
+    ),
+    var(--canvas);
 }
-
-/* Faint dot grid used behind the dashboard hero. Cheap texture, never a
-   layout dependency. */
-.dot-grid {
-  background-image: radial-gradient(var(--border-strong) 1px, transparent 1px);
-  background-size: 20px 20px;
-  -webkit-mask-image: linear-gradient(to bottom, black, transparent);
-  mask-image: linear-gradient(to bottom, black, transparent);
+.auth-backdrop .brand-gradient {
+  background: linear-gradient(145deg, #336eef, #173e9e);
+  color: white;
 }
-
+.auth-panel {
+  box-shadow:
+    0 2px 5px #15388a08,
+    0 18px 52px #15388a12;
+}
+.auth-panel input {
+  min-height: 44px;
+  padding-block: 9px;
+}
+.auth-panel button {
+  min-height: 44px;
+}
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+.register-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+}
+.register-search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+.register-search input {
+  padding: 0;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+}
+@media (max-width: 479px) {
+  .attendance-company {
+    grid-column: 1/-1;
+  }
+}
+@media (min-width: 768px) {
+  .attendance-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) 120px 80px 96px;
+  }
+  .attendance-grid .attendance-pay {
+    grid-column: 5;
+    grid-row: 1;
+  }
+  .attendance-controls {
+    display: contents;
+  }
+  .attendance-company {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+  }
+  .attendance-controls [role='group'] {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .attendance-ot {
+    grid-column: 4;
+    grid-row: 1;
+    width: 100%;
+  }
+}
+.quotes .document-modes {
+  display: flex;
+  padding: 3px;
+  background: var(--surface-sunken);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  gap: 2px;
+}
+.quotes .controls .document-modes button {
+  flex: 1;
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 6px 12px;
+  min-height: 34px;
+  color: var(--text-muted);
+}
+.quotes .controls .document-modes button:hover {
+  color: var(--text);
+}
+.quotes .controls .document-modes button[aria-pressed='true'] {
+  color: var(--accent-soft-text);
+}
+.quotes .controls small[role='status'] {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.quotes .controls a,
+.salary .bar a {
+  font-weight: 500;
+  color: var(--accent-soft-text);
+}
+.quotes .controls a:hover,
+.salary .bar a:hover {
+  text-decoration: underline;
+}
+@media screen and (max-width: 480px) {
+  .quotes .controls .document-modes button {
+    padding-inline: 4px;
+    min-height: 40px;
+  }
+}
+
+/* Keep the shell independent of each page's scrollable content. */
+@media screen {
+  body:has(> .app-header) {
+    background: var(--canvas);
+  }
+  .workspace,
+  main.quotes,
+  main.salary {
+    min-width: 0;
+    width: 100%;
+  }
+  .workspace h1,
+  main.salary h1,
+  main.quotes h1 {
+    text-wrap: balance;
+    letter-spacing: -0.035em;
+  }
+  .workspace .register-table,
+  .workspace .register-search,
+  .quotes .controls section,
+  .salary .grid-wrap {
+    background: var(--surface);
+    box-shadow:
+      0 1px 2px #10264308,
+      0 4px 14px #10264303;
+  }
+  .workspace .register-table th {
+    background: var(--surface-sunken);
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .workspace .register-table td {
+    font-variant-numeric: tabular-nums;
+  }
+  .workspace .register-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .workspace .register-table tfoot td {
+    border-top: 1px solid var(--border);
+  }
+  .workspace .attendance-grid {
+    padding-inline: 16px;
+  }
+  .workspace ul:has(> .attendance-grid) {
+    background: var(--surface);
+    border-radius: 0 0 12px 12px;
+    border: 1px solid var(--border);
+    border-top: 0;
+  }
+  .workspace div.attendance-grid {
+    border: 1px solid var(--border);
+    border-radius: 12px 12px 0 0;
+    padding-block: 12px;
+    background: var(--surface-sunken);
+    font-size: 13px;
+  }
+  .workspace li.attendance-grid {
+    padding-block: 11px;
+  }
+  .workspace li.attendance-grid:last-child {
+    border: 0;
+  }
+  .workspace li.attendance-grid:focus-within {
+    background: var(--accent-soft);
+  }
+  .workspace .attendance-grid [role='group'] {
+    align-items: stretch;
+  }
+  .workspace .attendance-grid [role='group'] button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .workspace .register-search input {
+    line-height: 1.5;
+    padding-block: 8px;
+  }
+  .workspace :is(input, select),
+  .quotes .controls :is(input, select, textarea),
+  .salary :is(input, select, textarea) {
+    border-radius: 8px;
+  }
+  .quotes .controls section {
+    border-radius: 14px;
+  }
+  .quotes .controls .primary,
+  .salary .salary-tools .primary {
+    background: var(--accent);
+    color: var(--accent-fg);
+    border-color: var(--accent);
+    box-shadow: 0 2px 3px #15388a15;
+  }
+  .quotes .controls .primary:hover,
+  .salary .salary-tools .primary:hover {
+    background: var(--accent-hover);
+  }
+  .quotes .controls small[role='status'] {
+    display: block;
+    margin-top: 5px;
+  }
+  .quotes .controls label,
+  .salary dialog label {
+    color: var(--text-muted);
+    font-weight: 550;
+  }
+  .quotes .controls label :is(input, select, textarea),
+  .salary dialog label :is(input, select, textarea) {
+    color: var(--text);
+    font-weight: 400;
+    font-size: 14px;
+  }
+  .workspace a:focus-visible,
+  .app-header :is(a, button):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  @media (max-width: 767px) {
+    .workspace ul:has(> .attendance-grid) {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .workspace .attendance-grid {
+      padding-inline: 12px;
+    }
+    .workspace li.attendance-grid {
+      padding-block: 14px;
+    }
+  }
+}
+
+@media screen {
+  body {
+    min-height: 100dvh;
+  }
+  :is(.workspace, .quotes .controls, .salary, .auth-backdrop)
+    :is(button, a, input, select, textarea):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .workspace .register-search input:focus-visible {
+    outline: 0;
+  }
+  .workspace .register-search:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  :is(.workspace, .quotes .controls, .salary, .auth-backdrop)
+    :is(button, a, select, input, textarea) {
+    transition-property:
+      background-color, border-color, color, box-shadow, transform;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  :is(.workspace, .salary, .quotes .controls, .auth-backdrop)
+    button:not(.name) {
+    white-space: nowrap;
+  }
+  :is(.workspace, .quotes .controls, .salary) :is(p, small, label) {
+    overflow-wrap: anywhere;
+  }
+  .quotes .controls button:disabled,
+  .salary button:disabled {
+    cursor: not-allowed;
+  }
+  .tabular,
+  .salary table,
+  .quotes strong,
+  .attendance-pay {
+    font-variant-numeric: tabular-nums;
+  }
+  .worker-identity {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    line-height: 1.35;
+  }
+  .attendance-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 550;
+    color: var(--text-muted);
+  }
+  .attendance-status::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .attendance-status[data-state='present'] {
+    color: var(--success);
+  }
+  .attendance-status[data-state='half'] {
+    color: var(--warning);
+  }
+  .attendance-status[data-state='error'] {
+    color: var(--danger);
+  }
+  .attendance-status[data-state='pending'] {
+    color: var(--accent);
+  }
+  .workspace .attendance-grid :is(input, select) {
+    padding-block: 8px;
+  }
+  .workspace .attendance-pay {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .workspace .attendance-grid [role='group'] button {
+    font-size: 13px;
+    font-weight: 550;
+  }
+  .workspace .attendance-grid [role='group'] button[aria-pressed='true'] {
+    box-shadow: 0 1px 3px #1635631f;
+  }
+  .workspace .attendance-grid [role='group'] button:focus-visible {
+    z-index: 1;
+  }
+  .salary .grid-wrap {
+    scroll-padding-inline-start: calc(var(--serial-width) + 210px);
+    scroll-padding-block: 90px 54px;
+  }
+  .salary .save-state,
+  .quotes .controls small[role='status'] {
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .quotes .controls .row > button:only-child {
+    white-space: normal;
+  }
+  @media (max-width: 640px) {
+    .salary .grid-wrap {
+      scroll-padding-inline-start: calc(var(--serial-width) + 120px);
+    }
+    .quotes .controls button:not(.primary) {
+      white-space: normal;
+    }
+    .quotes .controls .row > .primary {
+      max-width: 100%;
+      white-space: normal;
+    }
+    .salary .grid-wrap .inline-edit,
+    .quotes .controls label :is(input, select, textarea),
+    .workspace input,
+    .workspace select,
+    .auth-panel input {
+      font-size: 16px;
+    }
   }
 }

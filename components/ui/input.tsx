@@ -16,7 +16,7 @@ export const fieldClasses =
   'placeholder:text-text-muted transition-colors hover:border-text-muted ' +
   'focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25 ' +
   'disabled:bg-surface-sunken disabled:text-text-muted disabled:hover:border-border-strong ' +
-  'min-h-9 sm:min-h-8';
+  'min-h-11 min-w-0 max-w-full sm:min-h-10';
 
 export function Input({ className = '', ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return <input className={`${fieldClasses} ${className}`} {...props} />;

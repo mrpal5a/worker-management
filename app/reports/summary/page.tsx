@@ -43,7 +43,7 @@ export default async function SummaryPage({
   const emptyDescription = mode === 'day' ? `Nobody worked on ${eyebrow}.` : `Nothing logged for ${eyebrow}.`;
 
   return (
-    <main className="mx-auto max-w-5xl p-4 sm:p-6">
+    <main className="workspace">
       <PageHeader
         title={mode === 'day' ? 'Daily Summary' : 'Monthly Summary'}
         eyebrow={eyebrow}

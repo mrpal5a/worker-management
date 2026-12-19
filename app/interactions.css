@@ -1,0 +1,214 @@
+.save-feedback {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  vertical-align: middle;
+}
+.save-feedback[data-saved='true'] {
+  color: var(--success);
+  font-weight: 550;
+}
+.save-feedback svg {
+  flex: none;
+}
+.query-body {
+  position: relative;
+  min-width: 0;
+  flex: 1;
+}
+.register-search input::-webkit-search-cancel-button {
+  appearance: none;
+}
+.register-search .query-clear {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: -3px -10px -3px -8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.register-search .query-clear:hover {
+  color: var(--accent);
+}
+.query-exit {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: pre;
+  pointer-events: none;
+  font-size: 14px;
+  background: var(--surface);
+}
+@media (prefers-reduced-motion: reduce) {
+  .query-exit {
+    display: none;
+  }
+}
+.query-exit i {
+  font-style: normal;
+}
+@media screen {
+  .quotes .controls .document-modes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    position: relative;
+    isolation: isolate;
+    width: min(270px, 100%);
+  }
+  @media (max-width: 640px) {
+    .quotes .controls .document-modes { width: 100%; }
+  }
+  .quotes .controls .document-modes::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 3px auto 3px 3px;
+    width: calc((100% - 10px) / 3);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 1px 3px #101d3214;
+  }
+  .document-modes:has(button:nth-child(2)[aria-pressed='true'])::before {
+    transform: translateX(calc(100% + 2px));
+  }
+  .document-modes:has(button:nth-child(3)[aria-pressed='true'])::before {
+    transform: translateX(calc(200% + 4px));
+  }
+  .quotes .controls .document-modes button[aria-pressed='true'] {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
+  .quotes .controls .document-modes button {
+    min-width: 0;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .document-modes::before {
+    transition: transform 250ms cubic-bezier(0.22, 1.25, 0.36, 1);
+  }
+  .save-feedback,
+  .app-account button svg,
+  .query-clear svg {
+    animation: focus-in 200ms ease-out;
+  }
+  .save-feedback[data-saved='true'] svg {
+    animation: confirm-pop 280ms cubic-bezier(0.18, 1.5, 0.4, 1);
+  }
+  .save-feedback[data-saved='true'] path {
+    stroke-dasharray: 1;
+    animation: draw-check 210ms 75ms ease-out backwards;
+  }
+  .query-exit {
+    animation: query-fade 285ms both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .query-exit {
+      display: none;
+    }
+  }
+  .query-exit i {
+    animation: word-lift 180ms ease-in forwards;
+  }
+  .register-search > svg {
+    transition:
+      transform 220ms,
+      color 160ms;
+  }
+  .register-search:focus-within > svg {
+    transform: rotate(-12deg) scale(1.12);
+    color: var(--accent);
+  }
+  .auth-panel input:user-invalid,
+  .auth-panel [role='alert'],
+  .salary .inline-edit[aria-invalid='true'] {
+    animation: invalid-nudge 280ms ease-out;
+    border-color: var(--danger);
+  }
+  .salary dialog[open],
+  .quotes dialog[open] {
+    animation: panel-in 220ms cubic-bezier(0.2, 0.85, 0.3, 1.1);
+  }
+  .app-header button:active,
+  .salary .bar button:enabled:active,
+  .quotes .controls button:enabled:active {
+    scale: 0.97;
+  }
+  .app-header .app-group .app-popover:not([hidden]) {
+    animation: panel-in 205ms cubic-bezier(0.15, 0.9, 0.32, 1.12);
+    transform-origin: 25% -8px;
+  }
+  .app-popover:not([hidden]) a,
+  .app-drawer[open] nav a {
+    animation: focus-in 160ms 30ms backwards;
+  }
+  .app-popover a:nth-child(2) {
+    animation-delay: 55ms;
+  }
+  .app-popover a:nth-child(n + 3) {
+    animation-delay: 80ms;
+  }
+  .app-header nav a svg {
+    transition: transform 200ms cubic-bezier(0.2, 1.5, 0.4, 1);
+  }
+  .app-header nav a:is(:hover, :focus-visible) svg {
+    transform: translateX(2px) scale(1.08);
+  }
+}
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(-5px);
+  }
+}
+@keyframes focus-in {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translateY(3px);
+  }
+}
+@keyframes confirm-pop {
+  from {
+    transform: scale(0.45);
+  }
+}
+@keyframes draw-check {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes invalid-nudge {
+  25% {
+    transform: translateX(-4px);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+  75% {
+    transform: translateX(-2px);
+  }
+}
+@keyframes word-lift {
+  to {
+    transform: translateY(-7px);
+    filter: blur(3px);
+    opacity: 0;
+  }
+}
+@keyframes query-fade {
+  80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}

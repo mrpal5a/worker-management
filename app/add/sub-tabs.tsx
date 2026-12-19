@@ -15,7 +15,7 @@ export function SubTabs({ active }: { active: Tab }) {
         <Link
           key={t.value}
           href={t.href}
-          className={`rounded-md px-4 py-1.5 text-sm font-medium transition-colors ${
+          className={`inline-flex min-h-9 items-center rounded-md px-4 py-1.5 text-sm font-medium transition-colors ${
             active === t.value
               ? 'bg-surface-raised text-text-base shadow-sm'
               : 'text-text-muted hover:text-text-base'

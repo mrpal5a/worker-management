@@ -45,7 +45,7 @@ export default async function WorkerReportPage({
     const companyOf = new Map(dayRows.map((r) => [r.workerId, r.companyName]));
 
     return (
-      <main className="mx-auto max-w-5xl p-4 sm:p-6">
+      <main className="workspace">
         <PageHeader
           title="Worker Report"
           eyebrow={dateLabel}
@@ -118,7 +118,7 @@ export default async function WorkerReportPage({
   const detail = rows.filter((r) => r.workerId === workerId);
 
   return (
-    <main className="mx-auto max-w-5xl p-4 sm:p-6">
+    <main className="workspace">
       <PageHeader
         title="Worker Report"
         eyebrow={monthLabel(year, month)}

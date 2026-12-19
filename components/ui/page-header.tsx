@@ -16,10 +16,10 @@ export function PageHeader({
   action?: ReactNode;
 }) {
   return (
-    <div className="dot-grid -mx-4 mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl px-4 py-6 sm:-mx-6 sm:px-8 sm:py-7">
-      <div className="flex items-center gap-3">
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-border-base pb-5">
+      <div className="flex min-w-0 items-center gap-3">
         {icon && (
-          <span className="brand-gradient flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-accent-fg shadow-md shadow-accent/20">
+          <span className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-soft-text sm:flex">
             {icon}
           </span>
         )}
@@ -29,7 +29,7 @@ export function PageHeader({
           {subtitle && <p className="mt-1 text-sm text-text-muted">{subtitle}</p>}
         </div>
       </div>
-      {action && <div className="shrink-0">{action}</div>}
+      {action && <div className="max-w-full wrap-anywhere">{action}</div>}
     </div>
   );
 }
