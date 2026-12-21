@@ -6,7 +6,7 @@ import { recordAdvancePayment, deleteAdvancePayment, deleteAdvance } from '@/app
 import { outstandingBalance, suggestedDeduction } from '@/lib/advances';
 import { toDecimal } from '@/lib/num';
 import { money } from '@/lib/format';
-import { toDateKey } from '@/lib/date';
+import { businessDate } from '@/lib/date';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -56,7 +56,7 @@ export function AdvanceRow({ id, workerName, principal, monthlyDeduction, note, 
 
   function onCustomSubmit(formData: FormData) {
     const amount = String(formData.get('amount') ?? '');
-    const dateKey = String(formData.get('paidOn') ?? toDateKey(new Date()));
+    const dateKey = String(formData.get('paidOn') ?? businessDate());
     record(amount, dateKey);
   }
 
@@ -88,7 +88,7 @@ export function AdvanceRow({ id, workerName, principal, monthlyDeduction, note, 
                 variant="secondary"
                 className="!min-h-0 px-2 py-1 text-xs"
                 disabled={pending}
-                onClick={() => record(suggested.toString(), toDateKey(new Date()))}
+                onClick={() => record(suggested.toString(), businessDate())}
               >
                 Record {money(suggested)}
               </Button>
@@ -109,8 +109,8 @@ export function AdvanceRow({ id, workerName, principal, monthlyDeduction, note, 
               <Input
                 name="paidOn"
                 type="date"
-                defaultValue={toDateKey(new Date())}
-                max={toDateKey(new Date())}
+                defaultValue={businessDate()}
+                max={businessDate()}
                 className="w-40"
               />
               <Input name="amount" type="number" step="0.01" min="0.01" placeholder="Custom amount" required className="w-36" />

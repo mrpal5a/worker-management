@@ -219,3 +219,25 @@
     padding: 6px;
   }
 }
+
+.quotes .signature-ink {
+  display: block;
+  object-fit: contain;
+  width: 180px;
+  height: 60px;
+  background: white;
+}
+.quotes .controls .signature-ink {
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.paper footer .signature-space {
+  display: flex;
+  justify-content: flex-end;
+  height: 60px;
+  margin-block: 4px;
+}
+.paper footer .signature-space + hr {
+  margin: 0 0 4px;
+}

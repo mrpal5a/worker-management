@@ -1,10 +1,9 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { currentSession } from '@/lib/current-user';
-import { getProfile } from '@/lib/users';
-import { listWorkers, listCompanies, entriesForDate, loadMonth } from '@/lib/repo';
-import { aggregate } from '@/lib/reports';
-import { toDateKey, lastNMonths } from '@/lib/date';
+import { displayProfile } from '@/lib/users';
+import { overview, monthlyTotals } from '@/lib/overview';
+import { businessDate, businessHour, fromDateKey, lastNMonths } from '@/lib/date';
 import { buildAttendanceHeatmap } from '@/lib/attendance';
 import { money, currentMonth, monthLabel } from '@/lib/format';
 import { StatCard } from '@/components/ui/stat-card';
@@ -38,10 +37,7 @@ export default async function Home() {
   const session = await currentSession();
   if (!session) redirect('/login');
 
-  const profile = await getProfile(session.userId);
-  const firstName = (profile?.name || profile?.email || 'there').split(' ')[0];
-
-  const todayKey = toDateKey(new Date());
+  const todayKey = businessDate();
   const todayLabel = new Date(`${todayKey}T00:00:00.000Z`).toLocaleDateString('en-US', {
     weekday: 'long',
     month: 'long',
@@ -52,17 +48,13 @@ export default async function Home() {
   const { year, month } = currentMonth();
   const months = lastNMonths(year, month, HEATMAP_MONTHS);
 
-  const [workers, companies, entries, monthRowsList] = await Promise.all([
-    listWorkers(),
-    listCompanies(),
-    entriesForDate(todayKey),
-    Promise.all(months.map((m) => loadMonth(m.year, m.month))),
+  const [profile, { workers: totalWorkers, companies, daily }] = await Promise.all([
+    displayProfile(session.userId), overview(months),
   ]);
-
-  const monthRows = monthRowsList[monthRowsList.length - 1];
-  const agg = aggregate(monthRows);
-  const totalWorkers = workers.filter((w) => w.active).length;
-  const heatmap = buildAttendanceHeatmap(monthRowsList.flat(), months, totalWorkers, new Date());
+  const firstName = (profile?.name || profile?.email || 'there').split(' ')[0];
+  const totals = monthlyTotals(daily, { year, month });
+  const present = daily.find(d => d.dateKey === todayKey)?.present ?? 0;
+  const heatmap = buildAttendanceHeatmap(daily, months, totalWorkers, fromDateKey(todayKey));
 
   const sections: { href: string; label: string; description: string; icon: React.ReactNode }[] = [
     { href: '/attendance', label: 'Attendance', description: 'Mark today’s attendance and OT', icon: <CalendarIcon /> },
@@ -85,7 +77,7 @@ export default async function Home() {
       <div className="mb-6 border-b border-border-base pb-5">
         <p className="text-sm font-medium text-accent">{todayLabel}</p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
-          {greeting(new Date().getUTCHours())}, {firstName}.
+          {greeting(businessHour())}, {firstName}.
         </h1>
         <p className="mt-1 text-sm text-text-muted">Here&rsquo;s where things stand today.</p>
       </div>
@@ -102,25 +94,25 @@ export default async function Home() {
         <StatCard
           icon={<ClockIcon width={16} height={16} />}
           label="Present today"
-          value={`${entries.length} / ${workers.length}`}
-          hint={companies.length === 0 ? 'No companies yet' : undefined}
+          value={`${present} / ${totalWorkers}`}
+          hint={companies === 0 ? 'No companies yet' : undefined}
         />
         <StatCard
           icon={<CreditCardIcon width={16} height={16} />}
           label="To pay this month"
-          value={money(agg.totals.pay)}
+          value={money(totals.pay)}
           hint={monthLabel(year, month)}
         />
         <StatCard
           icon={<BarChartIcon width={16} height={16} />}
           label="To collect this month"
-          value={money(agg.totals.pay)}
+          value={money(totals.pay)}
           hint={monthLabel(year, month)}
         />
         <StatCard
           icon={<TrendingUpIcon width={16} height={16} />}
           label="Man-days this month"
-          value={String(agg.totals.days)}
+          value={String(totals.days)}
           hint={monthLabel(year, month)}
         />
       </div>

@@ -135,10 +135,14 @@ export function useBook(
         persist(updatedBook(book, next));
     };
   }, [book, persist, shared, userId]);
-  const syncWarning = useDocumentSync(
+  const syncWarning = useDocumentSync(remote && book ? 'editor=quotes' : '', {
     check,
-    !!book && !!remote && !dirty && !error,
-  );
+    enabled: !!book && !!remote && !dirty && !error,
+    known: (token) =>
+      !!book &&
+      (token === 'settings:' + book.config.revision ||
+        book.rows.some((row) => token === row.id + ':' + row.revision)),
+  });
   const status = !remote
     ? 'Database unavailable. Browser backup only. Reload to reconnect.'
     : error

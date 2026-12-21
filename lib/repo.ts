@@ -160,21 +160,29 @@ export async function deleteEntry(dateKey: string, workerId: string): Promise<vo
  * on. Shared by the month and single-day loaders below.
  */
 async function loadEntriesBetween(startKey: string, endKeyExclusive: string): Promise<ReportRow[]> {
-  const { data, error } = await getSupabase()
-    .from('entries')
-    .select('*, workers(name, pay_rate), companies(name)')
-    .gte('date', startKey)
-    .lt('date', endKeyExclusive)
-    .order('date');
-
-  fail('loadEntriesBetween', error);
-
   type Joined = EntryRow & {
     workers: { name: string; pay_rate: Numeric } | null;
     companies: { name: string } | null;
   };
 
-  return ((data ?? []) as Joined[]).map((e) => ({
+  const rows: Joined[] = [];
+  const size = 1000;
+  for (;;) {
+    const { data, error } = await getSupabase()
+      .from('entries')
+      .select('date,worker_id,company_id,pay_rate_snapshot,ot_hours,day_fraction,workers(name,pay_rate),companies(name)')
+      .gte('date', startKey)
+      .lt('date', endKeyExclusive)
+      .order('date')
+      .order('worker_id')
+      .range(rows.length, rows.length + size - 1)
+      .returns<Joined[]>();
+    fail('loadEntriesBetween', error);
+    if (!data) throw Error('Missing attendance page');
+    rows.push(...data);
+    if (data.length < size) break;
+  }
+  return rows.map((e) => ({
     dateKey: e.date,
     workerId: e.worker_id,
     workerName: e.workers?.name ?? '(deleted worker)',

@@ -1,3 +1,4 @@
+import { businessDate } from './date';
 import Decimal from 'decimal.js';
 
 /** Format as Indian rupees with two decimals. */
@@ -10,10 +11,9 @@ export function hours(v: Decimal): string {
   return v.isZero() ? '—' : v.toString();
 }
 
-/** Current year and month (1-12), in UTC to match how dates are stored. */
 export function currentMonth(): { year: number; month: number } {
-  const now = new Date();
-  return { year: now.getUTCFullYear(), month: now.getUTCMonth() + 1 };
+  const [year, month] = businessDate().split('-').map(Number);
+  return { year, month };
 }
 
 export const MONTH_NAMES = [

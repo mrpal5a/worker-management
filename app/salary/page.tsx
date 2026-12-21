@@ -3,7 +3,7 @@ import { currentSession } from '@/lib/current-user';
 import { getSupabase } from '@/lib/supabase';
 import { listWorkers, listAdvances, loadMonth } from '@/lib/repo';
 import { currentMonth, monthLabel } from '@/lib/format';
-import { salarySource, type Entry } from '@/lib/salary';
+import { salarySources, type Entry, type SalaryInputs } from '@/lib/salary';
 import { MonthPicker } from '../reports/month-picker';
 import Register from './register';
 import './salary.css';
@@ -47,24 +47,32 @@ export default async function Page({
       if (result.data.length < 500) return entries;
     }
   }
-  const [workers, attendance, advances, records, settings] = await Promise.all([
+  async function inputs(): Promise<SalaryInputs> {
+    const { data, error } = await db.rpc('salary_inputs', {
+      period_start: key,
+    });
+    if (!error) return { ...data, advances: [] };
+    if (error.code !== 'PGRST202') throw Error('Salary inputs unavailable');
+    // Compatibility until migration 0014 has been installed.
+    const [advances, records] = await Promise.all([listAdvances(), history()]);
+    return { advances, history: records, amounts: {} };
+  }
+  const [workers, attendance, loaded, settings] = await Promise.all([
     listWorkers(true),
     loadMonth(year, month),
-    listAdvances(),
-    history(),
+    inputs(),
     db.from('quotation_settings').select('settings').eq('id', 1).maybeSingle(),
   ]);
-  const sources = workers
-    .map((w) => salarySource(w, key, attendance, advances, records ?? []))
-    .filter(
-      (s) =>
-        s.active ||
-        s.days ||
-        s.hours ||
-        s.entry.revision ||
-        s.inherited ||
-        s.repaid,
-    );
+  const records = loaded.history;
+  const sources = salarySources(workers, key, attendance, loaded).filter(
+    (s) =>
+      s.active ||
+      s.days ||
+      s.hours ||
+      s.entry.revision ||
+      s.inherited ||
+      s.repaid,
+  );
   return (
     <main className="salary">
       <div className="salary-title">

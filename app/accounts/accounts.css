@@ -1,0 +1,309 @@
+.accounts {
+  max-width: 1160px;
+  margin: auto;
+  padding: clamp(14px, 4vw, 46px);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.accounts h1,
+.accounts h2 {
+  font-size: clamp(22px, 3vw, 29px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  margin-right: auto;
+}
+.accounts .bar,
+.accounts .party {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 18px 0;
+}
+.accounts .party {
+  justify-content: space-between;
+  padding: 16px 0;
+  margin: 0;
+  border-bottom: 1px solid var(--border);
+}
+.accounts .party:last-child {
+  border: none;
+}
+.accounts small,
+.accounts p {
+  display: block;
+  color: var(--text-muted);
+  margin: 5px 0;
+  font-size: 14px;
+}
+.accounts section,
+.accounts dialog {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+}
+.accounts .metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 14px;
+}
+.accounts .metrics section {
+  background: var(--surface-sunken);
+}
+.accounts .metrics section:first-child h2 {
+  color: var(--success);
+}
+.accounts .metrics section:last-child h2 {
+  color: var(--danger);
+}
+.accounts button,
+.accounts input,
+.accounts select {
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  padding: 10px;
+  background: var(--surface);
+  color: var(--text);
+  max-width: 100%;
+}
+.accounts button {
+  font-weight: 600;
+  cursor: pointer;
+}
+.accounts a,
+.accounts button:hover,
+.accounts button[aria-pressed='true'] {
+  color: var(--accent-soft-text);
+}
+.accounts button:hover,
+.accounts button[aria-pressed='true'],
+.accounts .party:hover {
+  background: var(--accent-soft);
+}
+.accounts button.primary {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+.accounts dialog {
+  margin: auto;
+  width: min(440px, 94vw);
+  max-height: 90dvh;
+}
+.accounts dialog::backdrop {
+  background: #07173480;
+}
+.accounts label {
+  display: block;
+  font-weight: 500;
+}
+.accounts dialog label {
+  margin-top: 12px;
+}
+.accounts input:not([type='checkbox']),
+.accounts select {
+  display: block;
+  width: 100%;
+  font-size: 16px;
+  margin-top: 4px;
+}
+.accounts input[type='search'] {
+  max-width: 290px;
+  margin-right: auto;
+}
+.accounts form.bar {
+  align-items: flex-end;
+}
+.accounts [role='alert'] {
+  color: var(--danger);
+}
+.accounts .scroll {
+  overflow: auto;
+  margin: 16px 0;
+}
+.accounts table {
+  width: 100%;
+  min-width: 750px;
+  text-align: left;
+  font-size: 13px;
+}
+.accounts :is(td, th) {
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+  max-width: 220px;
+}
+.accounts :is(td, th):last-child {
+  text-align: right;
+}
+.accounts thead,
+.accounts tbody tr:last-child {
+  background: var(--surface-sunken);
+  font-weight: 700;
+}
+@media print {
+  body:has(.accounts) .app-header,
+  .accounts .tools,
+  .accounts dialog {
+    display: none !important;
+  }
+  .accounts,
+  .accounts section,
+  .accounts p {
+    background: white;
+    color: black;
+    padding: 0;
+    border: none;
+  }
+  .accounts .scroll {
+    overflow: visible;
+  }
+  .accounts table {
+    min-width: 0;
+    font-size: 9pt;
+    table-layout: fixed;
+  }
+  .accounts :is(td, th) {
+    padding: 5px;
+  }
+  .accounts tr {
+    break-inside: avoid;
+  }
+}
+.accounts .directory {
+  padding: 0;
+  overflow: hidden;
+}
+.accounts .directory > p {
+  padding: 22px;
+}
+.accounts .directory .party {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto) auto;
+  gap: 16px;
+  padding: 16px 20px;
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color 0.15s;
+}
+.accounts .directory div.party {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.accounts .party:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+  background: var(--accent-soft);
+}
+.accounts .party small {
+  margin: 3px 0 0;
+  font-size: 13px;
+}
+.accounts .party strong {
+  text-align: right;
+}
+.accounts .party [aria-hidden] {
+  font-size: 22px;
+  color: var(--text-muted);
+}
+.accounts .incoming {
+  color: var(--success);
+}
+.accounts .outgoing,
+.accounts button.remove {
+  color: var(--danger);
+}
+.accounts .settled {
+  color: var(--text-muted);
+}
+.accounts td:is(.incoming, .outgoing, .settled) {
+  font-weight: 600;
+  text-align: right;
+}
+.accounts .binbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  justify-content: flex-end;
+}
+.accounts .binbar a:first-child:not(:only-child) {
+  margin-right: auto;
+}
+.accounts button.remove {
+  padding: 7px 10px;
+  border-color: transparent;
+  background: transparent;
+}
+.accounts button.remove:hover {
+  background: var(--danger-soft);
+}
+.accounts button.confirm {
+  color: white;
+  background: #ba253c;
+}
+.accounts button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.accounts dialog {
+  text-align: left;
+  font-weight: 400;
+  font-size: 14px;
+}
+.accounts .metrics section {
+  background: var(--surface);
+  box-shadow: 0 2px 6px #172b4a08;
+}
+.accounts .metrics h2 {
+  margin: 4px 0 14px;
+}
+.accounts .metrics p {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  font-size: 12px;
+}
+.accounts .bar button[aria-pressed='true'] {
+  border-color: var(--accent);
+}
+.accounts .bar button.primary:hover {
+  background: var(--accent-hover);
+}
+@media (max-width: 640px) {
+  .accounts .directory .party {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 10px;
+    padding: 14px;
+  }
+  .accounts .party strong {
+    grid-column: 1;
+    text-align: left;
+  }
+  .accounts .party [aria-hidden] {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  .accounts input[type='search'] {
+    max-width: none;
+  }
+  .accounts .bar {
+    gap: 6px;
+  }
+  .accounts .bar button {
+    font-size: 13px;
+    padding: 9px;
+  }
+  .accounts section {
+    padding: 12px;
+  }
+}
+@media print {
+  .accounts .manage {
+    display: none;
+  }
+  .accounts .incoming {
+    color: #087650;
+  }
+  .accounts .outgoing {
+    color: #ba253c;
+  }
+}

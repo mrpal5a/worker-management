@@ -1,4 +1,5 @@
 'use client';
+import { useDocumentSignature } from '@/components/document-signature';
 import { SaveFeedback } from '@/components/ui/save-feedback';
 import { DocumentModes } from '@/components/ui/document-modes';
 import { useState } from 'react';
@@ -51,6 +52,7 @@ export default function Editor({
   );
   const [mode, setMode] = useState('Edit');
   const [unit, setUnit] = useState('');
+  const signing = useDocumentSignature(userId, book?.selected ?? '');
   if (!book) return <p className="p-8">{error || 'Loading quotations…'}</p>;
   const { rows, config, selected } = book;
   const { settings } = config;
@@ -168,15 +170,19 @@ export default function Editor({
             </>
           )}
           {mode !== 'Settings' && (
-            <button
-              className="primary"
-              disabled={!ready}
-              onClick={() => window.print()}
-            >
-              Print / Save PDF
-            </button>
+            <>
+              {signing.controls}
+              <button
+                className="primary"
+                disabled={!ready || signing.loading}
+                onClick={() => window.print()}
+              >
+                Print / Save PDF
+              </button>
+            </>
           )}
         </div>
+        {mode === 'Settings' && signing.settings}
         {mode === 'Settings' ? (
           <section>
             <h2>Units</h2>
@@ -493,8 +499,7 @@ export default function Editor({
           </div>
           <div>
             For {q.company}
-            <hr />
-            Authorised signatory
+            {signing.line}
           </div>
         </footer>
       </article>

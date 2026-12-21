@@ -12,9 +12,7 @@ export type DayFraction = (typeof DAY_FRACTIONS)[number];
 /**
  * Assign a worker to a company for one date, or update an existing assignment.
  *
- * The rate snapshots are taken here, from the rates in force at the moment the
- * entry is recorded. Reporting reads those snapshots, so a later rate change
- * cannot rewrite this day.
+ * Keep a fallback snapshot. Reports use the current worker rate when available.
  */
 export async function setAttendance(
   dateKey: string,

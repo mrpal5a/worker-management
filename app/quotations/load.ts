@@ -3,10 +3,10 @@ import type { DocumentAccess } from '@/lib/document-access';
 import { bookSchema, type Book } from '@/lib/quote-book';
 import { defaults } from './quote-data';
 
-export async function loadBook({
-  db,
-  ownerFilter,
-}: DocumentAccess): Promise<Book | null> {
+export async function loadBook(
+  { db, ownerFilter }: DocumentAccess,
+  ids?: string[],
+): Promise<Book | null> {
   const { data, error } = await db
     .from('quotation_settings')
     .select('settings,revision')
@@ -14,11 +14,13 @@ export async function loadBook({
     .maybeSingle();
   if (error) return null;
   const rows = [];
-  for (;;) {
-    const page = await db
+  while (ids?.length !== 0) {
+    let query = db
       .from('quotations')
       .select('id,revision,document')
-      .match(ownerFilter)
+      .match(ownerFilter);
+    if (ids) query = query.in('id', ids);
+    const page = await query
       .order('created_at')
       .order('id')
       .range(rows.length, rows.length + 99);

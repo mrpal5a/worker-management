@@ -15,7 +15,7 @@ export interface ReportRow {
   workerName: string;
   companyId: string;
   companyName: string;
-  /** Snapshot taken when the entry was recorded, not the current rate. */
+  /** Current worker rate, with the recorded snapshot as a fallback. */
   payRate: Decimal;
   otHours: Decimal;
   /** 1 for a full day, 0.5 for a half day. */

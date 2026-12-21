@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useRef, useState, useTransition } from 'react';
 import { setAttendance, clearAttendance, type DayFraction } from '@/app/actions/attendance';
 import { Select } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
@@ -43,6 +43,7 @@ export function AttendanceRow({
 }: Props) {
   const [companyId, setCompanyId] = useState(initialCompanyId ?? '');
   const [ot, setOt] = useState(initialOt);
+  const savedOt = useRef(initialOt);
   const [dayFraction, setDayFraction] = useState<DayFraction>(initialDayFraction);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -64,6 +65,7 @@ export function AttendanceRow({
     startTransition(async () => {
       if (next === '') {
         await clearAttendance(dateKey, workerId);
+        savedOt.current = '0';
         setOt('0');
         setDayFraction('1');
         return;
@@ -72,20 +74,20 @@ export function AttendanceRow({
       if ('error' in result) {
         setError(result.error);
         setCompanyId(previous); // roll back the optimistic change
-      }
+      } else savedOt.current = ot;
     });
   }
 
   function onOtCommit(next: string) {
-    if (!present) return;
+    if (!present || Number(next) === Number(savedOt.current)) return;
     setError(null);
 
     startTransition(async () => {
       const result = await setAttendance(dateKey, workerId, companyId, next, dayFraction);
       if ('error' in result) {
         setError(result.error);
-        setOt(initialOt);
-      }
+        setOt(savedOt.current);
+      } else savedOt.current = next;
     });
   }
 
@@ -100,7 +102,7 @@ export function AttendanceRow({
       if ('error' in result) {
         setError(result.error);
         setDayFraction(previous);
-      }
+      } else savedOt.current = ot;
     });
   }
 

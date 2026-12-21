@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import * as repo from '@/lib/repo';
-import { toDateKey } from '@/lib/date';
+import { businessDate } from '@/lib/date';
 
 export type ActionResult = { ok: true } | { error: string };
 
@@ -46,7 +46,7 @@ export async function createAdvance(formData: FormData): Promise<ActionResult> {
   if (Number(openingPaid) > 0) {
     await repo.insertAdvancePayment({
       advanceId,
-      paidOn: toDateKey(new Date()),
+      paidOn: businessDate(),
       amount: openingPaid,
       note: 'Already paid before tracking started',
     });
@@ -67,7 +67,7 @@ export async function recordAdvancePayment(
 
   await repo.insertAdvancePayment({
     advanceId,
-    paidOn: dateKey || toDateKey(new Date()),
+    paidOn: dateKey || businessDate(),
     amount,
     note: null,
   });

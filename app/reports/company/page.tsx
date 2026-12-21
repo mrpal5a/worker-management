@@ -3,7 +3,7 @@ import { loadMonth, loadDay } from '@/lib/repo';
 import { aggregate } from '@/lib/reports';
 import { calcPay } from '@/lib/payroll';
 import { money, hours, currentMonth, monthLabel } from '@/lib/format';
-import { toDateKey } from '@/lib/date';
+import { businessDate } from '@/lib/date';
 import { MonthPicker } from '../month-picker';
 import { DayPicker } from '../day-picker';
 import { ModeToggle } from '../mode-toggle';
@@ -37,7 +37,7 @@ export default async function CompanyReportPage({
   const mode = p.mode === 'day' ? 'day' : 'month';
 
   if (mode === 'day') {
-    const dateKey = p.date ?? toDateKey(new Date());
+    const dateKey = p.date ?? businessDate();
     const dayRows = await loadDay(dateKey);
     const agg = aggregate(dayRows);
     const dateLabel = dateLabelOf(dateKey);

@@ -48,3 +48,15 @@ export function lastNMonths(year: number, month: number, n: number): { year: num
   }
   return out;
 }
+
+// Convert an instant to the business calendar only at the boundary.
+// Arithmetic on an explicit YYYY-MM-DD continues to use UTC midnight.
+const businessCalendar = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata' });
+export function businessDate(instant = new Date()): string {
+  return businessCalendar.format(instant);
+}
+export function businessHour(instant = new Date()): number {
+  return Number(new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata', hour: '2-digit', hourCycle: 'h23',
+  }).format(instant));
+}

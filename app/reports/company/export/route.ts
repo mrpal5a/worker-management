@@ -2,7 +2,7 @@ import type { NextRequest } from 'next/server';
 import { loadMonth, loadDay } from '@/lib/repo';
 import { aggregate } from '@/lib/reports';
 import { calcPay } from '@/lib/payroll';
-import { toDateKey } from '@/lib/date';
+import { businessDate } from '@/lib/date';
 import { currentMonth } from '@/lib/format';
 import { toCsv } from '@/lib/csv';
 
@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
   const mode = sp.get('mode') === 'day' ? 'day' : 'month';
 
   if (mode === 'day') {
-    const dateKey = sp.get('date') ?? toDateKey(new Date());
+    const dateKey = sp.get('date') ?? businessDate();
     const agg = aggregate(await loadDay(dateKey));
 
     const csvRows = [...agg.byCompany.values()].map((b) => [

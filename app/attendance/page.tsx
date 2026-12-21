@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { listWorkers, listCompanies, entriesForDate } from '@/lib/repo';
-import { toDateKey } from '@/lib/date';
+import { businessDate } from '@/lib/date';
 import { AttendanceList } from './attendance-list';
 import { DateForm } from './date-form';
 import { PageHeader } from '@/components/ui/page-header';
@@ -16,7 +16,7 @@ export default async function AttendancePage({
   searchParams: Promise<{ date?: string }>;
 }) {
   const params = await searchParams;
-  const dateKey = params.date ?? toDateKey(new Date());
+  const dateKey = params.date ?? businessDate();
 
   const [workers, companies, entries] = await Promise.all([
     listWorkers(),

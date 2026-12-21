@@ -1,9 +1,10 @@
 import Decimal from 'decimal.js';
-import { listWorkers, listCompanies, loadMonth } from '@/lib/repo';
+import { monthlyTotals, overview } from '@/lib/overview';
+import { loadMonth } from '@/lib/repo';
 import { aggregate } from '@/lib/reports';
 import { calcPay, sum } from '@/lib/payroll';
 import { money, currentMonth, monthLabel, MONTH_NAMES } from '@/lib/format';
-import { lastNMonths } from '@/lib/date';
+import { businessDate, fromDateKey, lastNMonths } from '@/lib/date';
 import { buildAttendanceHeatmap } from '@/lib/attendance';
 import { PageHeader } from '@/components/ui/page-header';
 import { HeroStat } from '@/components/ui/hero-stat';
@@ -42,13 +43,9 @@ export default async function InsightsPage() {
   const months = lastNMonths(year, month, HEATMAP_MONTHS);
   const trendMonths = months.slice(-TREND_MONTHS);
 
-  const [workers, companies, monthRowsList] = await Promise.all([
-    listWorkers(),
-    listCompanies(),
-    Promise.all(months.map((m) => loadMonth(m.year, m.month))),
+  const [{ workers: totalWorkers, companies: activeCompanies, daily }, currentRows] = await Promise.all([
+    overview(months), loadMonth(year, month),
   ]);
-
-  const currentRows = monthRowsList[monthRowsList.length - 1];
   const agg = aggregate(currentRows);
   const hasData = currentRows.length > 0;
 
@@ -57,9 +54,8 @@ export default async function InsightsPage() {
   const topWorker = workerList[0];
   const topCompany = companyList[0];
 
-  const trendRowsList = monthRowsList.slice(-TREND_MONTHS);
-  const trendPoints = trendMonths.map((m, i) => {
-    const value = aggregate(trendRowsList[i]).totals.pay;
+  const trendPoints = trendMonths.map((m) => {
+    const value = monthlyTotals(daily, m).pay;
     return {
       label: MONTH_NAMES[m.month - 1].slice(0, 3),
       value: value.toNumber(),
@@ -80,12 +76,11 @@ export default async function InsightsPage() {
       formattedValue: money(value),
     }));
 
-  const totalWorkers = workers.filter((w) => w.active).length;
   const { cells: heatCells, monthMarkers, weeksCount, avgAttendance } = buildAttendanceHeatmap(
-    monthRowsList.flat(),
+    daily,
     months,
     totalWorkers,
-    new Date(),
+    fromDateKey(businessDate()),
   );
 
   const topCompanies = companyList.slice(0, 6);
@@ -102,7 +97,6 @@ export default async function InsightsPage() {
     .slice(0, 5);
 
   const activeWorkers = totalWorkers;
-  const activeCompanies = companies.filter((c) => c.active).length;
   const avgOtPerEntry =
     currentRows.length > 0 ? sum(currentRows.map((r) => r.otHours)).dividedBy(currentRows.length) : new Decimal(0);
 

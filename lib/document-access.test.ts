@@ -223,3 +223,52 @@ it('checks account and owner scope again on each live request', async () => {
   await expect(syncQuotations(viewer, true, '')).rejects.toThrow();
   await expect(syncEstimates(viewer, company, '2026-11', '')).rejects.toThrow();
 });
+
+it('fetches only the modified document in each editor and keeps owner filters', async () => {
+  const requests: URL[] = [];
+  const other = crypto.randomUUID();
+  const db = createClient('https://example.invalid', 'test', {
+    global: {
+      fetch: async (input) => {
+        const url = new URL(String(input));
+        requests.push(url);
+        const table = url.pathname.split('/').pop();
+        if (table === 'profiles')
+          return Response.json([{ role: 'user', active: true }]);
+        if (table !== 'quotations' && table !== 'estimates')
+          return Response.json([]);
+        const row = table === 'quotations' ? quote : estimate;
+        if (url.searchParams.get('select')?.includes('document'))
+          return Response.json([{ ...row, revision: 2 }]);
+        return Response.json([
+          { id: row.id, revision: 2 },
+          { id: other, revision: 1 },
+        ]);
+      },
+    },
+  });
+  vi.mocked(getSupabase).mockReturnValue(db);
+  const saved = await syncQuotations(
+    viewer,
+    false,
+    '0/' + quote.id + ':1,' + other + ':1',
+  );
+  expect(saved?.order).toEqual([quote.id, other]);
+  const update = await syncEstimates(
+    viewer,
+    company,
+    '2026-11',
+    estimate.id + ':1,' + other + ':1//',
+  );
+  expect(update?.order).toEqual([estimate.id, other]);
+  const reads = requests.filter((url) =>
+    url.searchParams.get('select')?.includes('document'),
+  );
+  expect(reads.map((url) => url.searchParams.get('id'))).toEqual([
+    'in.(' + quote.id + ')',
+    'in.(' + estimate.id + ')',
+  ]);
+  expect(
+    reads.every((url) => url.searchParams.get('owner_id') === 'eq.' + viewer),
+  ).toBe(true);
+});

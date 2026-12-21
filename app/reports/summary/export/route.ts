@@ -1,7 +1,7 @@
 import type { NextRequest } from 'next/server';
 import { loadMonth, loadDay } from '@/lib/repo';
 import { aggregate } from '@/lib/reports';
-import { toDateKey } from '@/lib/date';
+import { businessDate } from '@/lib/date';
 import { currentMonth } from '@/lib/format';
 import { toCsv } from '@/lib/csv';
 
@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
   let filename: string;
 
   if (mode === 'day') {
-    const dateKey = sp.get('date') ?? toDateKey(new Date());
+    const dateKey = sp.get('date') ?? businessDate();
     rows = await loadDay(dateKey);
     filename = `summary-${dateKey}.csv`;
   } else {

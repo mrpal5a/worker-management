@@ -1,7 +1,7 @@
 import { loadMonth, loadDay } from '@/lib/repo';
 import { aggregate } from '@/lib/reports';
 import { money, hours, currentMonth, monthLabel } from '@/lib/format';
-import { toDateKey } from '@/lib/date';
+import { businessDate } from '@/lib/date';
 import { MonthPicker } from '../month-picker';
 import { DayPicker } from '../day-picker';
 import { ModeToggle } from '../mode-toggle';
@@ -33,7 +33,7 @@ export default async function SummaryPage({
   const p = await searchParams;
   const mode = p.mode === 'day' ? 'day' : 'month';
 
-  const dateKey = p.date ?? toDateKey(new Date());
+  const dateKey = p.date ?? businessDate();
   const fallback = currentMonth();
   const year = Number(p.year) || fallback.year;
   const month = Number(p.month) || fallback.month;

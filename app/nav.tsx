@@ -1,7 +1,7 @@
 import { BrandMark } from '@/components/ui/brand-mark';
 import Link from 'next/link';
 import { currentSession } from '@/lib/current-user';
-import { getProfile } from '@/lib/users';
+import { displayProfile } from '@/lib/users';
 import { logout } from '@/app/actions/auth';
 import { ThemeToggle } from './theme-toggle';
 import { NavDrawer } from './nav-drawer';
@@ -24,7 +24,7 @@ import './navigation.css';
 export async function Nav({ theme }: { theme: Theme }) {
   const session = await currentSession();
   if (!session) return null;
-  const profile = await getProfile(session.userId);
+  const profile = await displayProfile(session.userId);
   const name = profile?.name || profile?.email || 'Signed in';
   const initials = name
     .trim()
@@ -59,6 +59,9 @@ export async function Nav({ theme }: { theme: Theme }) {
     {
       title: 'Documents',
       links: [
+        ...(session.role === 'admin'
+          ? [{ href: '/accounts', label: 'Accounts', icon: <WalletIcon /> }]
+          : []),
         { href: '/estimates', label: 'Estimates', icon: <FileTextIcon /> },
         { href: '/quotations', label: 'Quotations', icon: <FileTextIcon /> },
       ],

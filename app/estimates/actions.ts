@@ -1,6 +1,6 @@
 'use server';
 import { documentAccess } from '@/lib/document-access';
-import { monthVersion } from '@/lib/document-sync';
+import { changedIds, monthVersion } from '@/lib/document-sync';
 import { getSupabase } from '@/lib/supabase';
 import {
   unitInput,
@@ -16,17 +16,34 @@ async function access(user: string) {
   if (!access) throw Error('Account unavailable');
   return access;
 }
+// A truncated manifest would look like a deletion to the live editor.
+async function pages<T>(query: {
+  range(
+    from: number,
+    to: number,
+  ): PromiseLike<{ data: T[] | null; error: unknown }>;
+}) {
+  const rows: T[] = [];
+  for (;;) {
+    const { data, error } = await query.range(rows.length, rows.length + 499);
+    if (error || !data) throw Error('Could not load all estimate data');
+    rows.push(...data);
+    if (data.length < 500) return rows;
+  }
+}
 async function lists(db: ReturnType<typeof getSupabase>, company: string) {
   const [units, areas] = await Promise.all([
-    db.from('estimate_units').select('*').order('name'),
-    db
-      .from('estimate_areas')
-      .select('*')
-      .eq('company_id', company)
-      .order('name'),
+    pages(db.from('estimate_units').select('*').order('name').order('id')),
+    pages(
+      db
+        .from('estimate_areas')
+        .select('*')
+        .eq('company_id', company)
+        .order('name')
+        .order('id'),
+    ),
   ]);
-  if (units.error || areas.error) throw Error('Settings unavailable');
-  return { units: units.data, areas: areas.data };
+  return { units, areas };
 }
 export async function loadMonth(user: string, company: string, month: string) {
   return readMonth(await access(user), company, month);
@@ -44,45 +61,66 @@ export async function syncEstimates(
     work_month: month + '-01',
   });
   const [estimates, units, areas] = await Promise.all([
-    db
-      .from('estimates')
-      .select('id,revision')
-      .match({ ...filter, ...ownerFilter })
-      .order('updated_at', { ascending: false }),
-    db.from('estimate_units').select('id'),
-    db.from('estimate_areas').select('id').eq('company_id', company),
+    pages(
+      db
+        .from('estimates')
+        .select('id,revision')
+        .match({ ...filter, ...ownerFilter })
+        .order('updated_at', { ascending: false })
+        .order('id'),
+    ),
+    pages(db.from('estimate_units').select('id').order('id')),
+    pages(
+      db
+        .from('estimate_areas')
+        .select('id')
+        .eq('company_id', company)
+        .order('id'),
+    ),
   ]);
-  if (estimates.error || areas.error || units.error)
-    throw Error('Estimates unavailable');
   if (
     monthVersion({
-      estimates: estimates.data,
-      units: units.data,
-      areas: areas.data,
+      estimates,
+      units,
+      areas,
     }) === known
   )
     return null;
-  return readMonth(view, company, month);
+  const ids = changedIds(estimates, known.split('/')[0]);
+  const partial = ids.length <= 50 && ids.length < estimates.length;
+  const update = await readMonth(
+    view,
+    company,
+    month,
+    partial ? ids : undefined,
+  );
+  return {
+    ...update,
+    order: partial ? estimates.map((r) => r.id) : undefined,
+  };
 }
 async function readMonth(
   { db, ownerFilter }: Awaited<ReturnType<typeof access>>,
   company: string,
   month: string,
+  ids?: string[],
 ) {
   const filter = scope.parse({
     company_id: company,
     work_month: month + '-01',
   });
+  let query = db
+    .from('estimates')
+    .select('id,revision,document,company_id,work_month')
+    .match({ ...filter, ...ownerFilter });
+  if (ids?.length) query = query.in('id', ids);
   const [catalog, result] = await Promise.all([
     lists(db, company),
-    db
-      .from('estimates')
-      .select('id,revision,document,company_id,work_month')
-      .match({ ...filter, ...ownerFilter })
-      .order('updated_at', { ascending: false }),
+    ids?.length === 0
+      ? []
+      : pages(query.order('updated_at', { ascending: false }).order('id')),
   ]);
-  if (result.error) throw Error('Estimates unavailable');
-  const estimates = result.data.map((r) => estimateSchema.parse(r));
+  const estimates = result.map((r) => estimateSchema.parse(r));
   if (!estimates.every((e) => validReferences(e, catalog.units, catalog.areas)))
     throw Error('Invalid references');
   return { ...catalog, estimates };

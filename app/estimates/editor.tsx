@@ -1,4 +1,5 @@
 'use client';
+import { useDocumentSignature } from '@/components/document-signature';
 import { SaveFeedback } from '@/components/ui/save-feedback';
 import { documentId } from '@/lib/document-id';
 import { DocumentModes } from '@/components/ui/document-modes';
@@ -6,7 +7,7 @@ import { Fragment, useCallback, useEffect, useState, useRef } from 'react';
 import { dimensionCells } from './dimensions';
 import Link from 'next/link';
 import { useDocumentSync } from '@/components/use-document-sync';
-import { monthVersion } from '@/lib/document-sync';
+import { monthVersion, mergeVersions } from '@/lib/document-sync';
 import { loadMonth, saveEstimate, syncEstimates } from './actions';
 import { Settings } from './settings';
 import { money, WorkCard } from './work';
@@ -44,6 +45,7 @@ export default function Estimates({
   );
   const [data, setData] = useState<Data>();
   const [selected, setSelected] = useState('');
+  const signing = useDocumentSignature(user, selected);
   const [area, setArea] = useState('');
   const [mode, setMode] = useState('Edit');
   const changes = useRef(0);
@@ -116,8 +118,13 @@ export default function Estimates({
   const check = useCallback(async () => {
     if (!data) return;
     const version = changes.current;
-    const next = await syncEstimates(user, company, month, monthVersion(data));
-    if (!next) return;
+    const patch = await syncEstimates(user, company, month, monthVersion(data));
+    if (!patch) return;
+    const next = {
+      units: patch.units,
+      areas: patch.areas,
+      estimates: mergeVersions(data.estimates, patch.estimates, patch.order),
+    };
     return () => {
       if (version !== changes.current) return;
       setData(next);
@@ -132,8 +139,18 @@ export default function Estimates({
     };
   }, [user, company, month, data]);
   const syncWarning = useDocumentSync(
-    check,
-    !!data && !dirty && !saving && !message,
+    data
+      ? new URLSearchParams({ editor: 'estimates', company, month }).toString()
+      : '',
+    {
+      check,
+      enabled: !!data && !dirty && !saving && !message,
+      known: (token) =>
+        !!data &&
+        (data.estimates.some((row) => token === row.id + ':' + row.revision) ||
+          data.units.some((row) => token === row.id) ||
+          data.areas.some((row) => token === row.id)),
+    },
   );
   function reset() {
     changes.current++;
@@ -328,12 +345,17 @@ export default function Estimates({
                       {works.length} work items · {money(total)}
                     </b>
                   )}
-                  <button disabled={!complete} onClick={() => window.print()}>
+                  {signing.controls}
+                  <button
+                    disabled={!complete || signing.loading}
+                    onClick={() => window.print()}
+                  >
                     Print / Save PDF
                   </button>
                 </>
               )}
             </div>
+            {mode === 'Settings' && signing.settings}
             {mode === 'Settings' ? (
               <Settings
                 user={user}
@@ -600,8 +622,7 @@ export default function Estimates({
             <p>{doc.notes}</p>
             <div>
               For {companyName}
-              <hr />
-              Authorised signatory
+              {signing.line}
             </div>
           </footer>
         </article>

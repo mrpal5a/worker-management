@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import { getSupabase } from './supabase';
 import type { Role } from './session';
@@ -58,7 +59,7 @@ export async function verifyCredentials(email: string, password: string): Promis
   return data.user.id;
 }
 
-export async function getProfile(userId: string): Promise<Profile | null> {
+export async function getProfile(userId: string): Promise<ProfileRow | null> {
   const { data, error } = await getSupabase()
     .from('profiles')
     .select('*')
@@ -67,9 +68,17 @@ export async function getProfile(userId: string): Promise<Profile | null> {
 
   if (error || !data) return null;
 
-  const { data: authUser } = await getSupabase().auth.admin.getUserById(userId);
-  return { ...data, email: authUser?.user?.email ?? '' };
+  return data;
 }
+
+// Scoped to one render. Auth actions still read the current profile directly.
+export const displayProfile = cache(async (userId: string) => {
+  const data = await getProfile(userId);
+  if (!data) return null;
+  if (data.name.trim()) return { name: data.name, email: '' };
+  const { data: authUser } = await getSupabase().auth.admin.getUserById(userId);
+  return { name: data.name, email: authUser?.user?.email ?? '' };
+});
 
 export async function listProfiles(): Promise<Profile[]> {
   const { data, error } = await getSupabase()

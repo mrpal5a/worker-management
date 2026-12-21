@@ -1,6 +1,6 @@
 'use server';
 import { loadBook } from '@/app/quotations/load';
-import { quoteVersion } from '@/lib/document-sync';
+import { changedIds, quoteVersion } from '@/lib/document-sync';
 import { documentAccess } from '@/lib/document-access';
 import {
   recordSchema,
@@ -69,6 +69,7 @@ export async function syncQuotations(
       .from('quotations')
       .select('id,revision')
       .match(ownerFilter)
+      .order('created_at')
       .order('id')
       .range(rows.length, rows.length + 499);
     if (page.error) throw Error('Quotations unavailable');
@@ -82,7 +83,10 @@ export async function syncQuotations(
     .maybeSingle();
   if (config.error) throw Error('Settings unavailable');
   if (quoteVersion(rows, config.data?.revision ?? 0) === known) return null;
-  const book = await loadBook(access);
+  const ids = changedIds(rows, known.split('/')[1] ?? '');
+  // Bound the PostgREST URL for large reconnects.
+  const partial = ids.length <= 50 && ids.length < rows.length;
+  const book = await loadBook(access, partial ? ids : undefined);
   if (!book) throw Error('Quotations unavailable');
-  return book;
+  return { ...book, order: partial ? rows.map((r) => r.id) : undefined };
 }

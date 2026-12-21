@@ -1,4 +1,3 @@
-import type { ReportRow } from './reports';
 import { MONTH_NAMES } from './format';
 
 /**
@@ -37,16 +36,12 @@ export interface AttendanceHeatmap {
  * day's ratio is against today's active headcount.
  */
 export function buildAttendanceHeatmap(
-  rows: ReportRow[],
+  rows: { dateKey: string; present: number }[],
   months: { year: number; month: number }[],
   totalWorkers: number,
   today: Date,
 ): AttendanceHeatmap {
-  const dailyPresent = new Map<string, Set<string>>();
-  for (const r of rows) {
-    if (!dailyPresent.has(r.dateKey)) dailyPresent.set(r.dateKey, new Set());
-    dailyPresent.get(r.dateKey)!.add(r.workerId);
-  }
+  const dailyPresent = new Map(rows.map(r => [r.dateKey, r.present]));
 
   const dataStart = Date.UTC(months[0].year, months[0].month - 1, 1);
   const dataEnd = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
@@ -62,7 +57,7 @@ export function buildAttendanceHeatmap(
     const dayIndexFromGridStart = Math.round((t - gridStart) / 86400000);
     const row = dayIndexFromGridStart % 7;
     const col = Math.floor(dayIndexFromGridStart / 7);
-    cells.push({ dateKey, row, col, present: dailyPresent.get(dateKey)?.size ?? 0, total: totalWorkers });
+    cells.push({ dateKey, row, col, present: dailyPresent.get(dateKey) ?? 0, total: totalWorkers });
     if (d.getUTCDate() === 1) {
       monthMarkers.push({ col, label: MONTH_NAMES[d.getUTCMonth()].slice(0, 3) });
     }

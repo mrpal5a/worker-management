@@ -1,4 +1,5 @@
 import 'server-only';
+import { timedFetch } from './request-timing';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 /**
@@ -31,7 +32,11 @@ export function getSupabase(): SupabaseClient {
     );
   }
 
+  const threshold = Number(process.env.SUPABASE_SLOW_MS);
   client = createClient(url, serviceKey, {
+    ...(Number.isFinite(threshold) && threshold > 0
+      ? { global: { fetch: timedFetch(threshold, fetch) } }
+      : {}),
     auth: { persistSession: false, autoRefreshToken: false },
   });
   return client;

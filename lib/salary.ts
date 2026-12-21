@@ -1,3 +1,4 @@
+import { businessDate } from './date';
 import Decimal from 'decimal.js';
 import { z } from 'zod';
 import { STANDARD_HOURS, sum } from './payroll';
@@ -31,7 +32,7 @@ export function salarySource(
   const loans = advances.filter(
     (a) =>
       a.worker_id === worker.id &&
-      a.created_at.slice(0, 7) <= month.slice(0, 7),
+      businessDate(new Date(a.created_at)).slice(0, 7) <= month.slice(0, 7),
   );
   const payments = advances
     .filter((a) => a.worker_id === worker.id)
@@ -161,4 +162,45 @@ export function totals(rows: Source[]) {
           ).toNumber()
         : null,
   );
+}
+
+export type SalaryInputs = {
+  history: Entry[] | null;
+  advances: AdvanceWithPayments[];
+  amounts: Record<string, { principal: string; repaid: string }>;
+};
+function groupByWorker<T>(items: T[], id: (item: T) => string) {
+  const groups = new Map<string, T[]>();
+  for (const item of items) {
+    const key = id(item);
+    const group = groups.get(key);
+    if (group) group.push(item);
+    else groups.set(key, [item]);
+  }
+  return groups;
+}
+export function salarySources(
+  workers: WorkerRow[],
+  month: string,
+  attendance: ReportRow[],
+  inputs: SalaryInputs,
+) {
+  const days = groupByWorker(attendance, (r) => r.workerId);
+  const records = groupByWorker(inputs.history ?? [], (r) => r.worker_id);
+  const loans = groupByWorker(inputs.advances, (r) => r.worker_id);
+  return workers.map((worker) => {
+    const source = salarySource(
+      worker,
+      month,
+      days.get(worker.id) ?? [],
+      loans.get(worker.id) ?? [],
+      records.get(worker.id) ?? [],
+    );
+    const amounts = inputs.amounts[worker.id];
+    if (amounts) {
+      source.repaid = new Decimal(amounts.repaid).toNumber();
+      source.allTime = new Decimal(amounts.principal).toNumber();
+    }
+    return source;
+  });
 }
